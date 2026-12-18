@@ -13,17 +13,17 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>콩닥콩닥 수학 뽑기</title>
-<meta name="claude:search" content="초등 3학년 수학 복습과 4학년 수학 예습을 4주 동안 하루 12분씩 하는 휴대폰용 수학 학습 게임입니다. 한 화면에 한 문제씩 풀고, 맞히면 코인과 뽑기권을 받아 인형뽑기 기계로 파스텔 인형 캐릭터를 모읍니다. 레벨업, 배지, 정답률 그래프와 보호자용 단원별 기록 화면이 있습니다. 인형뽑기, 가챠, 수학 문제집, 방학 학습 앱과 비슷합니다.">
+<meta name="claude:search" content="초등 3학년 수학 복습과 4학년 수학 예습을 4주 동안 하루 12분씩 하는 휴대폰용 수학 학습 게임입니다. 한 화면에 한 문제씩 풀고, 하루 미션을 끝내면 인형뽑기 기계로 인형 1개를 뽑아 바구니에 모으고, 잘할수록 더 큰 인형을 받습니다. 레벨업, 배지, 정답률 그래프와 보호자용 단원별 기록 화면이 있습니다. 인형뽑기, 가챠, 수학 문제집, 방학 학습 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Single+Day&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#FFE3EC,#2A1830);--bg2:light-dark(#FFF5F8,#35203D);--card:light-dark(#FFFFFF,#40284A);
 --ink:light-dark(#4A2E3D,#FFEFF5);--mut:light-dark(#8A6678,#D9B8C8);--line:light-dark(#F3C6D5,#5C3D66);
 --pink:#FF8FB1;--cherry:#FF4F7B;--mint:#7FDCC0;--butter:#FFE07A;--lilac:#C2A8FF;--sky:#9CD3FF;
 --good:#2FBF8A;--warm:#FFB347;
---f1:'Jua','Gowun Dodum',system-ui,sans-serif;--f2:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+--f3:'Single Day','Jua',system-ui,sans-serif;--f1:'Jua','Gowun Dodum',system-ui,sans-serif;--f2:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -61,7 +61,60 @@ body.playing #tabs{display:none}
 .cta.alt{background:var(--mint);color:#22463B;box-shadow:0 6px 0 #3FAE8D}
 .cta.ghost{background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--line)}
 .cta[disabled]{opacity:.5}
-.credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;width:fit-content;max-width:100%;padding:8px 16px;border-radius:999px;background:var(--card);box-shadow:0 3px 0 var(--line);font:18px/1.3 var(--f1);color:var(--cherry);text-align:center}.credit svg{width:18px;height:18px;flex:none;animation:beat 1.6s ease-in-out infinite}.credit svg:last-child{animation-delay:.8s}@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.credit .rb{font-size:21px}.credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;width:fit-content;max-width:100%;padding:8px 16px;border-radius:999px;background:var(--card);box-shadow:0 3px 0 var(--line);font:18px/1.3 var(--f1);color:var(--cherry);text-align:center}.credit svg{width:18px;height:18px;flex:none;animation:beat 1.6s ease-in-out infinite}.credit svg:last-child{animation-delay:.8s}@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.rb{font-family:var(--f3);font-weight:400;letter-spacing:1px;text-shadow:2px 2px 0 var(--card),-2px 2px 0 var(--card),2px -2px 0 var(--card),-2px -2px 0 var(--card),0 4px 0 rgba(90,40,60,.12)}
+.rb span{display:inline-block;animation:wig2 2.4s ease-in-out infinite}.rb span:nth-child(odd){animation-delay:.3s}
+@keyframes wig2{50%{transform:translateY(-2px) rotate(-3deg)}}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.tiers div{background:var(--card);border-radius:18px;padding:8px 4px 8px;text-align:center;box-shadow:0 3px 0 var(--line);font-size:13px;line-height:1.3;color:var(--mut)}
+.tiers b{display:block;font:16px var(--f1);color:var(--ink)}
+.tiers .doll{display:block;margin:0 auto 2px}
+.tiers div:nth-child(1) .doll{width:34px;margin-top:14px}.tiers div:nth-child(2) .doll{width:44px;margin-top:4px}.tiers div:nth-child(3) .doll{width:52px;filter:drop-shadow(0 0 6px #FFD23F)}
+.bkline{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 14px;margin:10px 0;box-shadow:0 3px 0 var(--line);font-size:15px}
+.bkline b{font:18px var(--f1);font-weight:400}
+.bkline .xpbar{flex:1;width:auto}
+.tierwin{display:inline-flex;align-items:center;gap:10px;border-radius:18px;padding:8px 16px 8px 8px;margin:6px 0;font:22px var(--f1);color:#fff;animation:tk 1s .4s backwards}
+.tierwin .doll{width:56px;background:#fff;border-radius:14px}
+.tierwin.t0{background:#FF8FB1}.tierwin.t1{background:#2FBF8A}.tierwin.t2{background:linear-gradient(90deg,#FFB020,#FF5FA0)}
+.goal{background:var(--bg2);border-radius:14px;padding:8px 12px;font-size:16px}
+.bk{position:relative;margin:12px 0 6px;isolation:isolate}
+.bk-in{position:relative;overflow:visible}
+.bk-back{position:absolute;left:4%;right:4%;bottom:0;border-radius:18px 18px 30px 30px;background:var(--bc);filter:brightness(.82)}
+.bk-handle{position:absolute;left:14%;right:14%;border:12px solid var(--bc);border-bottom:0;border-radius:200px 200px 0 0;filter:brightness(.9)}
+.bk-front{position:absolute;left:0;right:0;bottom:0;border-radius:14px 14px 34px 34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 10px,transparent 10px 22px),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 8px,transparent 8px 18px),var(--bc);box-shadow:inset 0 8px 0 rgba(255,255,255,.45),0 6px 0 rgba(90,40,60,.18);display:grid;place-items:center;z-index:200}
+.bk-front span{font:20px var(--f1);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bk-d{position:absolute;transform-origin:50% 100%}
+.bk-d.t2 .doll{filter:drop-shadow(0 0 8px #FFD23F)}
+.bk-d.drop{animation:drop 1.1s cubic-bezier(.3,1.4,.5,1) backwards .3s}
+@keyframes drop{from{transform:translateY(-420px) rotate(-25deg);opacity:0}60%{opacity:1}}
+.storybtn{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:14px 16px;border:0;border-radius:26px;background:linear-gradient(135deg,#FFF3A8,#FFD1E8 55%,#CDE9FF);box-shadow:0 5px 0 #F2A7C3;font:22px var(--f1);color:var(--ink);text-align:left;cursor:pointer;animation:pulseS 2.2s ease-in-out infinite}
+.storybtn .doll{width:64px;flex:none}.storybtn small{display:block;font:15px var(--f2);color:var(--mut)}
+@keyframes pulseS{50%{transform:scale(1.03)}}
+#pro{position:fixed;inset:0;z-index:900;background:radial-gradient(circle at 50% 30%,#FFF6FB,#FFD9EA 70%,#FFC4DD);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px 30px;text-align:center;overflow:hidden}
+#pro .sc{position:relative;width:100%;max-width:420px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#pro .sc>*{animation:pin .7s cubic-bezier(.3,1.5,.5,1) backwards}
+#pro .sc>*:nth-child(2){animation-delay:.25s}#pro .sc>*:nth-child(3){animation-delay:.5s}#pro .sc>*:nth-child(4){animation-delay:.75s}
+@keyframes pin{from{opacity:0;transform:translateY(30px) scale(.8)}}
+#pro .say{font:24px/1.45 var(--f1);margin:12px 0 0;background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 4px 0 rgba(90,40,60,.12)}
+#pro .hero .doll{width:150px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+#pro .dots12{display:grid;grid-template-columns:repeat(6,26px);gap:8px;justify-content:center}
+#pro .dots12 i{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px var(--line);animation:fillD .3s backwards}
+#pro .dots12 i.f{background:var(--mint);box-shadow:none}
+@keyframes fillD{from{transform:scale(0)}}
+#pro .basket{position:relative;width:200px;height:150px}
+#pro .basket .bb{position:absolute;left:0;right:0;bottom:0;height:62px;border-radius:12px 12px 30px 30px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 9px,transparent 9px 20px),#FF9EBB;z-index:5}
+#pro .basket .dd{position:absolute;bottom:30px;width:70px;animation:dropIn .9s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes dropIn{from{transform:translateY(-260px) rotate(-30deg);opacity:0}}
+#pro .stairs{display:flex;align-items:flex-end;gap:6px;height:170px}
+#pro .stairs b{width:36px;border-radius:10px 10px 4px 4px;background:var(--c);animation:grow .6s backwards;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}}
+#pro .stairs .doll{width:56px;margin-bottom:6px;animation:climb 1.6s 1s backwards}
+@keyframes climb{from{transform:translate(-170px,120px)}}
+#pro nav{display:flex;gap:8px;margin:18px 0 12px}#pro nav i{width:10px;height:10px;border-radius:50%;background:rgba(90,40,60,.2)}#pro nav i.on{background:var(--cherry);width:26px;border-radius:6px}
+#pro .cta{max-width:420px}
+#pro .skip{position:absolute;top:14px;right:14px;border:0;background:rgba(255,255,255,.7);border-radius:20px;padding:8px 14px;font:16px var(--f2);color:var(--mut)}
+.again{display:block;margin:6px auto 0;border:0;background:none;color:var(--mut);font:15px var(--f2);text-decoration:underline;cursor:pointer}
 .sub{font-size:15px;color:var(--mut);text-align:center;margin:8px 0 0}
 /* map */
 .world{border-radius:28px;padding:16px 14px 8px;margin:14px 0;color:#fff;position:relative;overflow:hidden}
@@ -279,7 +332,7 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <nav id="tabs" aria-label="메뉴"><div>
 <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/></svg>공부</button>
 <button data-v="claw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M8 12l4-4 4 4M8 12v3M16 12v3"/><circle cx="12" cy="19" r="3"/></svg>뽑기<span class="badge" id="tb"></span></button>
-<button data-v="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><circle cx="7" cy="6" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M10 14h.01M14 14h.01"/></svg>인형</button>
+<button data-v="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><circle cx="7" cy="6" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M10 14h.01M14 14h.01"/></svg>바구니</button>
 <button data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>내 기록</button>
 <button data-v="parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>보호자</button>
 </div></nav>
@@ -290,6 +343,8 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <script>
 {
 /* ============ helpers ============ */
+const RBC=['#FF4F7B','#FF8A00','#E2A400','#1FB596','#3D8BFF','#9B5DE5'];
+const rb=t=>`<span class="rb">${[...t].map((c,i)=>c===' '?' ':`<span style="color:${RBC[i%6]}">${c}</span>`).join('')}</span>`;
 const $=s=>document.querySelector(s);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -308,10 +363,19 @@ const eio=k=>k<.5?4*k*k*k:1-((-2*k+2)**3)/2;
 
 /* ============ state ============ */
 const KEY='kongdak-math-v1';
-const blank=()=>({v:1,xp:0,coins:0,tickets:0,partner:null,dolls:{},acc:{owned:[],head:null,face:null},days:{},unit:{},log:{},best:0,total:0,retry:0,breaks:0,perfect:0,pulls:0,sinceNew:0,badges:[],set:{ahead:false,sound:true},tipHidden:false});
+const blank=()=>({v:1,xp:0,coins:0,tickets:0,partner:null,dolls:{},acc:{owned:[],head:null,face:null},days:{},unit:{},log:{},best:0,total:0,retry:0,breaks:0,perfect:0,pulls:0,sinceNew:0,pend:[],basket:[],missions:0,bShown:0,badges:[],set:{ahead:false,sound:true},tipHidden:false});
 let S;
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.pend=S.pend||[];S.basket=S.basket||[];S.missions=S.missions||0;S.bShown=S.bShown||0;
+if(S.tickets>0){for(let i=0;i<S.tickets;i++)S.pend.push({s:0});S.tickets=0}
+if(!S.basket.length)for(const k of Object.keys(S.dolls))S.basket.push({i:+k,s:0});
+const TIER=[{n:'보통 인형',at:0},{n:'큰 인형',at:7},{n:'반짝 특대 인형',at:10}];
+const tierOf=sc=>sc>=10?2:sc>=7?1:0;
+const TW=[.24,.31,.38];
+const BASKETS=[{at:0,n:'작은 바구니',c:'#E3B27A'},{at:5,n:'리본 바구니',c:'#FF9EBB'},{at:10,n:'별빛 장난감 상자',c:'#5FCFAE'},{at:15,n:'구름 인형 마차',c:'#A98BFF'},{at:20,n:'왕관 보물 바구니',c:'#F5B524'}];
+const BONUS={5:{s:2},10:{s:2,f:22},15:{s:2},20:{s:2,f:23}};
+const bLevel=()=>{let i=0;for(let k=0;k<BASKETS.length;k++)if(S.missions>=BASKETS[k].at)i=k;return i};
 
 /* ============ curriculum ============ */
 const WORLDS=[
@@ -590,13 +654,13 @@ function ask(msg,ok,cb,cancel='취소'){modal(`<h2 style="font-size:26px">${msg}
 
 /* ============ xp/coins ============ */
 let queue=[];
-function gain(xp,coins){const L0=level();S.xp+=xp;S.coins+=coins;const L1=level();if(L1>L0)for(let L=L0+1;L<=L1;L++){S.tickets++;queue.push({type:'lv',L})}save()}
-function flushQueue(done){const e=queue.shift();if(!e){done&&done();return}if(e.type==='lv'){snd('lv');fireworks(7);modal(`<div class="lvup">레벨 ${e.L}!</div><div class="grow">${pDoll()}</div><p style="font:22px Jua">${esc(DOLLS[partner()].n)}${josa(DOLLS[partner()].n,'이','가')} 신나서 콩닥콩닥!</p><div class="ticketfly">뽑기권 +1</div><button class="cta" id="mOk">좋아요!</button>`,o=>o.querySelector('#mOk').onclick=()=>{closeModal();flushQueue(done)})}}
+function gain(xp,coins){const L0=level();S.xp+=xp;S.coins+=coins;const L1=level();if(L1>L0)for(let L=L0+1;L<=L1;L++){S.coins+=30;queue.push({type:'lv',L})}save()}
+function flushQueue(done){const e=queue.shift();if(!e){done&&done();return}if(e.type==='lv'){snd('lv');fireworks(7);modal(`<div class="lvup">${rb('레벨 '+e.L+'!')}</div><div class="grow">${pDoll()}</div><p style="font:22px Jua">${esc(DOLLS[partner()].n)}${josa(DOLLS[partner()].n,'이','가')} 신나서 콩닥콩닥!</p><div class="ticketfly">코인 +30</div><button class="cta" id="mOk">좋아요!</button>`,o=>o.querySelector('#mOk').onclick=()=>{closeModal();flushQueue(done)})}}
 
 /* ============ views ============ */
 const app=$('#app');let view='home';
-function topbar(){const L=level(),a=xpFor(L),b=xpFor(L+1);return `<div class="top"><div class="lv"><b>Lv.${L}</b><div class="xpbar" title="다음 레벨까지"><span style="width:${Math.round((S.xp-a)/(b-a)*100)}%"></span></div></div><span class="pill coin"><i>C</i>${S.coins}</span><span class="pill tick"><i>뽑기</i>${S.tickets}</span></div>`}
-function setTabs(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#tb').textContent=S.tickets||'';$('#tb').style.display=S.tickets?'':'none'}
+function topbar(){const L=level(),a=xpFor(L),b=xpFor(L+1);return `<div class="top"><div class="lv"><b>Lv.${L}</b><div class="xpbar" title="다음 레벨까지"><span style="width:${Math.round((S.xp-a)/(b-a)*100)}%"></span></div></div><span class="pill coin"><i>C</i>${S.coins}</span><span class="pill tick"><i>인형</i>${S.basket.length}</span></div>`}
+function setTabs(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#tb').textContent=S.pend.length||'';$('#tb').style.display=S.pend.length?'':'none'}
 function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
@@ -605,20 +669,36 @@ V.home=()=>{
  if(S.partner===null)return starter();
  const ni=nextIdx(),D=DAYS[ni],P=DOLLS[partner()];const doneToday=Object.values(S.days).some(d=>d.done===today());
  let msg,cta;
- if(ni===-1){msg='4주 대모험을 모두 끝냈어! 정말 대단해!';cta=`<button class="cta alt" data-go="claw">뽑기 하러 가기</button>`}
+ if(ni===-1){msg='4주 대모험을 모두 끝냈어! 정말 대단해!';cta=S.pend.length?`<button class="cta alt" data-go="claw">오늘의 인형 뽑으러 가기</button>`:`<button class="cta alt" data-go="shelf">내 바구니 보기</button>`}
  else if(isUnlocked(ni)){const st=S.days[ni]?.st?.[0]?2:1;msg=st===2?`${D.s} 두 번째 판만 남았어! 조금만 더 하자.`:`오늘은 ${WORLDS[D.w].n}에서 ${D.s} 공부하자!`;cta=`<button class="cta" id="start">${ni+1}일차 ${st===2?'이어서 하기':'시작하기'} <small>${st===2?'약 6분':'약 12분'}</small></button>`}
- else{msg=`오늘 공부 끝! 최고야. ${ni+1}일차는 내일 열려.`;cta=S.tickets?`<button class="cta alt" data-go="claw">뽑기권 ${S.tickets}장 쓰러 가기</button>`:`<button class="cta ghost" data-go="shelf">인형 선반 구경하기</button>`}
- app.innerHTML=topbar()+`<section class="hero"><div class="stage">${pDoll()}<div class="bubble">${esc(msg)}</div></div><div class="pname">${esc(P.n)} · 파트너</div></section>${cta}<p class="sub">하루 한 칸 · 6문제 → 쉬는 시간 → 6문제 · 스테이지마다 뽑기권 1장</p><p class="credit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg><span>수영이를 위해 신선나라가 만들었어요</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg></p>`+
+ else{msg=S.pend.length?`미션 성공! 오늘의 인형이 기다리고 있어!`:`오늘 미션 끝! 최고야. ${ni+1}일차는 내일 열려.`;cta=S.pend.length?`<button class="cta alt" data-go="claw">오늘의 인형 뽑으러 가기</button>`:`<button class="cta ghost" data-go="shelf">내 바구니 보기</button>`}
+ app.innerHTML=topbar()+`<section class="hero"><div class="stage">${pDoll()}<div class="bubble">${esc(msg)}</div></div><div class="pname">${esc(P.n)} · 파트너</div></section>${cta}<p class="sub">하루 미션: 6문제 → 쉬는 시간 → 6문제. 끝내면 인형 1개가 바구니에 쏙! 첫 번에 많이 맞힐수록 더 큰 인형이에요.</p><div class="tiers">${TIER.map((t,k)=>`<div>${dollSvg([0,4,16][k],{plain:1})}<b>${t.n}</b>${['첫 번에 0~6개','첫 번에 7~9개','첫 번에 10~12개'][k]}</div>`).join('')}</div>${bkLine()}<button class="again" id="again">처음 이야기 다시 보기</button><p class="credit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg>${rb('수영이를 위해 신선나라가 만들었어요')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg></p>`+
  (S.tipHidden?'':`<div class="card tip"><div><b style="font:19px Jua">폰 홈 화면에 앱처럼 넣기</b><div class="small">보호자 메뉴에 방법이 있어요.</div></div><button class="x" id="tipx">닫기</button></div>`)+
  WORLDS.map((W,w)=>`<section class="world" style="background:${W.c};--wc:${W.c}"><h2>${W.n}</h2><p>${W.sub}</p><div class="path">${DAYS.map((d,i)=>[d,i]).filter(([d])=>d.w===w).map(([d,i])=>{const s=S.days[i],un=isUnlocked(i),cls=s?.done?'done':un?(i===ni?'now':''):'lock';const st=(s?.st||[]).reduce((a,b)=>a+b,0);return `<button class="node ${cls}" data-day="${i}" ${un?'':'aria-disabled="true"'}><span class="dot">${i+1}</span><span><b>${d.s}</b><small>${s?.done?`<span class="stars">${'★'.repeat(st)}${'☆'.repeat(6-st)}</span>`:un?d.t:(S.days[i-1]?.done?'내일 열려요':'잠겨 있어요')}</small></span></button>`}).join('')}</div></section>`).join('');
  const sb=$('#start');if(sb)sb.onclick=()=>startDay(ni);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const ag=$('#again');if(ag)ag.onclick=()=>story(()=>go('home'));
  const tx=$('#tipx');if(tx)tx.onclick=()=>{S.tipHidden=true;save();go('home')};
  app.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.day;if(!isUnlocked(i)){toast(S.days[i-1]?.done?'이 칸은 내일 열려요. 오늘은 푹 쉬어요!':'앞 칸을 먼저 끝내면 열려요.');return}if(S.days[i]?.done)ask(`${i+1}일차 ${DAYS[i].s}를 다시 연습할까요?`,'연습하기',()=>startDay(i,true),'아니요');else startDay(i)});
 };
-function starter(){const opts=[0,1,2];let sel=null;app.innerHTML=`<div style="text-align:center;padding-top:20px"><h1 style="font-size:36px">콩닥콩닥 수학 뽑기</h1><p class="credit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg><span>수영이를 위해 신선나라가 만들었어요</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg></p><p style="font-size:18px">공부하면 뽑기권이 생기고,<br>뽑기 기계로 귀여운 인형을 모아요!</p><div class="card"><h3>첫 번째 인형 친구를 골라요</h3><div class="pick3">${opts.map(i=>`<button data-i="${i}" aria-pressed="false">${dollSvg(i)}${DOLLS[i].n}</button>`).join('')}</div><p class="small">이 친구는 공부할 때 옆에서 응원해 줘요.</p><button class="cta" id="ok" disabled>이 친구랑 시작!</button></div></div>`;
+function bkLine(){const i=bLevel(),nx=BASKETS[i+1];return `<button class="bkline" data-go="shelf"><b>${BASKETS[i].n}</b><span>${S.basket.length}개</span><div class="xpbar"><span style="width:${nx?Math.round((S.missions-BASKETS[i].at)/(nx.at-BASKETS[i].at)*100):100}%;background:linear-gradient(90deg,var(--pink),var(--cherry))"></span></div><span>${nx?`다음 바구니까지 ${nx.at-S.missions}일`:'완성!'}</span></button>`}
+function story(done){const pd=S.partner??0;const SC=[
+ ()=>`<div class="hero">${dollSvg(pd)}</div><h2 style="font-size:40px;margin:6px 0 0">${rb('안녕, 수영아!')}</h2><p class="say">나는 수영이를 응원하러 온<br>인형 친구야. 콩닥콩닥!</p>`,
+ ()=>`<div class="hero">${dollSvg(pd)}</div><p class="say">수학이 좀 어렵게 느껴졌지?<br>괜찮아. 누구나 처음엔 그래.<br>조금씩 하면 반드시 늘어!</p>`,
+ ()=>`<div class="dots12">${Array(12).fill(0).map((_,i)=>`<i class="f" style="animation-delay:${.3+i*.12}s"></i>`).join('')}</div><p class="say">하루에 딱 12문제, 10분이면 끝!<br>한 화면에 한 문제씩,<br>틀려도 힌트가 도와줘.</p>`,
+ ()=>`<div class="basket">${[0,4,16].map((d,k)=>`<div class="dd" style="left:${k*62}px;animation-delay:${.4+k*.5}s;width:${[58,70,82][k]}px">${dollSvg(d,{plain:1})}</div>`).join('')}<div class="bb"></div></div><p class="say">미션을 끝내면 인형이 바구니에 쏙!<br>첫 번에 많이 맞힐수록<br>더 큰 인형이 나와.</p>`,
+ ()=>`<div class="stairs">${[30,55,80,105,130].map((v,i)=>`<b style="height:${v}px;--c:${RBC[i]};animation-delay:${.2+i*.15}s"></b>`).join('')}${dollSvg(pd,{plain:1})}</div><p class="say">티끌 모아 태산!<br>4주 동안 매일 조금씩 하면<br>3학년 수학은 튼튼하게,<br>4학년 수학도 미리 만나 볼 수 있어.</p>`,
+ ()=>`<div class="hero">${dollSvg(pd)}</div><h2 style="font-size:38px;margin:6px 0 0">${rb('같이 시작해 볼까?')}</h2><p class="say">수영이는 할 수 있어.<br>내가 옆에서 계속 응원할게!</p>`];
+ let k=0;const o=document.createElement('div');o.id='pro';document.body.appendChild(o);
+ const end=()=>{o.remove();S.storySeen=1;save();done&&done()};
+ const draw=()=>{o.innerHTML=`<button class="skip" id="psk">건너뛰기</button><div class="sc">${SC[k]()}</div><nav>${SC.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</nav><button class="cta ${k===SC.length-1?'':'alt'}" id="pnx">${k===SC.length-1?'시작해 보기':'다음'}</button>`;
+  snd('pop');if(k===SC.length-1)confetti();if(k===3)setTimeout(()=>{const r=o.querySelector('.basket')?.getBoundingClientRect();r&&burst(r.left+r.width/2,r.top+r.height-40,30,{v:6,sh:'s'})},1800);
+  o.querySelector('#pnx').onclick=()=>{if(k<SC.length-1){k++;draw()}else end()};o.querySelector('#psk').onclick=end};
+ draw()}
+function starter(){const opts=[0,1,2];let sel=null;app.innerHTML=`<div style="text-align:center;padding-top:20px"><h1 style="font-size:46px">${rb('콩닥콩닥 수학 뽑기')}</h1><p class="credit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg>${rb('수영이를 위해 신선나라가 만들었어요')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.3C19.5 16.4 12 21 12 21z" fill="#FF4F7B"/></svg></p>${S.storySeen?'':`<button class="storybtn" id="story">${dollSvg(0)}<span>수영이는 여기를 눌러 보세요!<small>인형 친구가 들려주는 짧은 이야기</small></span></button>`}<p style="font-size:18px">하루 미션을 끝내면 인형이 1개씩!<br>내 바구니에 차곡차곡, 티끌 모아 태산!</p><div class="card"><h3>첫 번째 인형 친구를 골라요</h3><div class="pick3">${opts.map(i=>`<button data-i="${i}" aria-pressed="false">${dollSvg(i)}${DOLLS[i].n}</button>`).join('')}</div><p class="small">이 친구는 공부할 때 옆에서 응원해 줘요.</p><button class="cta" id="ok" disabled>이 친구랑 시작!</button></div></div>`;
  app.querySelectorAll('.pick3 button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;app.querySelectorAll('.pick3 button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#ok').disabled=false;snd('pop');burst(b.getBoundingClientRect().left+50,b.getBoundingClientRect().top+40,20)});
- $('#ok').onclick=()=>{S.partner=sel;S.dolls[sel]=1;S.tickets=Math.max(S.tickets,1);save();confetti();snd('lv');modal(`<h2>반가워!</h2><div class="grow">${dollSvg(sel)}</div><p style="font:20px Jua">선물로 뽑기권 1장을 줄게.<br>공부를 끝낼 때마다 뽑기권이 늘어나!</p><button class="cta" id="mOk">좋아!</button>`,o=>o.querySelector('#mOk').onclick=()=>{closeModal();go('home')})}}
+ const sbt=$('#story');if(sbt)sbt.onclick=()=>story(()=>starter());
+ $('#ok').onclick=()=>{S.partner=sel;S.dolls[sel]=1;if(!S.basket.length)S.basket.push({i:sel,s:0,d:today()});save();confetti();snd('lv');modal(`<h2>${rb('반가워!')}</h2><div class="grow">${dollSvg(sel)}</div><p style="font:20px Jua">나는 벌써 네 바구니에 들어갔어!<br>하루 미션을 끝낼 때마다 친구가 하나씩 늘어나!</p><button class="cta" id="mOk">좋아!</button>`,o=>o.querySelector('#mOk').onclick=()=>{closeModal();go('home')})}}
 
 /* ============ play ============ */
 let P=null;
@@ -653,60 +733,71 @@ function check(v,btn,ci){const p=P.p,ok=String(v)===p.ans;P.tries++;
  sheet('ex',`<h3>같이 풀어 보자</h3><p>정답은 <b style="font:26px Jua">${p.ans}</b></p><p>${p.ex}</p><p class="small" style="color:inherit">틀려도 괜찮아. 끝까지 도전해서 도전 코인 +2!</p><button class="cta ex">알겠어요!</button>`,advance)}
 function advance(){P.k++;if(P.k<NQ)nextQ();else stageEnd()}
 function stageEnd(){const D=P.day,d=S.days[D]||(S.days[D]={st:[0,0],done:null});const stars=P.first===NQ?3:P.first>=4?2:1;if(P.first===NQ)S.perfect++;
- d.st[P.stage]=Math.max(d.st[P.stage]||0,stars);let tk=P.practice?0:1;let dayDone=false;
- if(P.stage===1||P.practice){if(!d.done&&!P.practice){d.done=today();tk+=1;dayDone=true}}
- S.tickets+=tk;gain(20,15);save();checkBadges();snd('lv');confetti();
+ d.st[P.stage]=Math.max(d.st[P.stage]||0,stars);if(!P.practice){d.f=d.f||[0,0];d.f[P.stage]=P.first}let dayDone=false,tier=0;const sc=(d.f?.[0]||0)+(d.f?.[1]||0);
+ if(P.stage===1&&!P.practice&&!d.done){d.done=today();dayDone=true;tier=tierOf(sc);d.tier=tier;S.pend.push({s:tier,day:D})}
+ gain(20,15);save();checkBadges();snd('lv');confetti();
  const last=P.stage===1||P.practice;
- const h=`<h2>${dayDone?`${D+1}일차 완료!`:P.practice?'연습 끝!':'1판 클리어!'}</h2><div class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.2+i*.25}s">★</span>`).join('')}</div><p>첫 번에 맞힌 문제 ${P.first} / ${NQ} · 코인 +${P.coins+15}</p>${tk?`<div class="ticketfly">뽑기권 +${tk}</div>`:''}
- ${last?`<button class="cta alt" id="m1">${S.tickets?'뽑기 하러 가기':'지도로 가기'}</button><button class="cta ghost" id="m2">지도로 가기</button>`:`<button class="cta" id="m1">쉬는 시간 갖기</button>`}`;
- const show=()=>modal(h,o=>{o.querySelector('#m1').onclick=()=>{closeModal();if(last){P=null;go(S.tickets?'claw':'home')}else rest()};const m2=o.querySelector('#m2');if(m2)m2.onclick=()=>{closeModal();P=null;go('home')}});
+ const h=`<h2>${rb(dayDone?'오늘의 미션 성공!':P.practice?'연습 끝!':'1판 클리어!')}</h2><div class="bigstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.2+i*.25}s">★</span>`).join('')}</div><p>첫 번에 맞힌 문제 ${P.first} / ${NQ} · 코인 +${P.coins+15}</p>${dayDone?`<div class="tierwin t${tier}">${dollSvg([0,4,16][tier],{plain:1})}${TIER[tier].n} 뽑기!</div><p class="goal">두 판 합쳐 첫 번에 ${sc}개 맞혔어요.${tier<2?` ${TIER[tier+1].at-sc}개만 더 맞히면 ${TIER[tier+1].n}이었어! 내일 또 도전!`:' 최고 등급이야!'}</p>`:!P.practice&&P.stage===0?`<p class="goal">2판까지 끝내면 오늘의 인형이 나와요! 지금 ${P.first}개 · 두 판 합쳐 7개면 큰 인형, 10개면 반짝 특대 인형</p>`:''}
+ ${last?`<button class="cta alt" id="m1">${S.pend.length?'오늘의 인형 뽑으러 가기':'지도로 가기'}</button><button class="cta ghost" id="m2">지도로 가기</button>`:`<button class="cta" id="m1">쉬는 시간 갖기</button>`}`;
+ const show=()=>modal(h,o=>{o.querySelector('#m1').onclick=()=>{closeModal();if(last){P=null;go(S.pend.length?'claw':'home')}else rest()};const m2=o.querySelector('#m2');if(m2)m2.onclick=()=>{closeModal();P=null;go('home')}});
  flushQueue(show)}
 const STRETCH=['두 팔을 머리 위로 쭉~ 기지개!','어깨를 뒤로 5번 돌려요','물 한 모금 마시고 와요','눈을 감고 숨을 크게 세 번','제자리에서 콩콩 10번 뛰기','손가락을 쫙 폈다 접었다 5번'];
 function rest(){document.body.classList.add('playing');const total=30;let left=total,cnt=false;const st=shuf(STRETCH);
- app.innerHTML=`<div class="brk"><h1 style="font-size:34px">쉬는 시간</h1><p>잠깐 몸을 움직이면 머리가 더 반짝해져요.</p><div class="doll-wrap">${pDoll()}</div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--card)" stroke-width="10"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="var(--mint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec">${left}</b></div><p class="stretch" id="sx">${st[0]}</p><button class="cta" id="go2" disabled>2판 시작하기</button><button class="cta ghost" id="stop">오늘은 여기까지</button></div>`;
+ app.innerHTML=`<div class="brk"><h1 style="font-size:46px">${rb('쉬는 시간')}</h1><p>잠깐 몸을 움직이면 머리가 더 반짝해져요.</p><div class="doll-wrap">${pDoll()}</div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--card)" stroke-width="10"/><circle id="rg" cx="50" cy="50" r="44" fill="none" stroke="var(--mint)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec">${left}</b></div><p class="stretch" id="sx">${st[0]}</p><button class="cta" id="go2" disabled>2판 시작하기</button><button class="cta ghost" id="stop">오늘은 여기까지</button></div>`;
  const tm=setInterval(()=>{left--;$('#sec')&&($('#sec').textContent=Math.max(0,left));const rg=$('#rg');if(rg)rg.style.strokeDashoffset=276.5*(1-left/total);if(left%8===0&&$('#sx'))$('#sx').textContent=st[(total-left)/8%st.length|0];if(left===total-10&&$('#go2'))$('#go2').disabled=false;if(left<=0){clearInterval(tm);if(!cnt){cnt=true;S.breaks++;save();checkBadges()}const s=$('#sec');if(s)s.textContent='끝!';snd('ok')}},1000);
  $('#go2').onclick=()=>{clearInterval(tm);if(!cnt&&left<=10){S.breaks++;save()}startStage2()};$('#stop').onclick=()=>{clearInterval(tm);P=null;go('home')}}
 
 /* ============ claw machine ============ */
-function rollDoll(){const r=Math.random(),rar=r<.06?2:r<.3?1:0;let pool=DOLLS.map((d,i)=>i).filter(i=>DOLLS[i].r===rar);const fresh=DOLLS.map((d,i)=>i).filter(i=>!S.dolls[i]);const nf=pool.filter(i=>!S.dolls[i]);if(S.sinceNew>=2&&fresh.length)return pick(fresh);if(nf.length&&Math.random()<.7)return pick(nf);return pick(pool)}
+function rollDoll(t,f){if(f!=null)return f;const all=DOLLS.map((_,i)=>i).filter(i=>DOLLS[i].r<2),pool=all.filter(i=>DOLLS[i].r===(t===2?1:0)),pf=pool.filter(i=>!S.dolls[i]),fresh=all.filter(i=>!S.dolls[i]);if(pf.length)return pick(pf);if(fresh.length&&t<2)return pick(fresh.filter(i=>DOLLS[i].r===0).length?fresh.filter(i=>DOLLS[i].r===0):fresh);return pick(pool)}
 let clawBusy=false;
 V.claw=()=>{const pileIdx=shuf(DOLLS.map((_,i)=>i)).slice(0,15);
  app.innerHTML=topbar()+`<div class="cab"><div class="marq">콩닥 인형뽑기<div class="bulbs">${'<span></span>'.repeat(12)}</div></div>
  <div class="glass" id="glass"><div class="rail"></div><div class="claw" id="claw"><div class="cable" id="cable"></div><svg class="hand" id="hand" viewBox="0 0 84 60"><rect x="28" y="0" width="28" height="16" rx="6" fill="#B9A3D6" stroke="${INK}" stroke-width="3"/><g class="pl"><path d="M30 14 Q12 30 20 52 Q24 56 28 52 Q22 34 36 18" fill="#D9CCEB" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g><g class="pr"><path d="M54 14 Q72 30 64 52 Q60 56 56 52 Q62 34 48 18" fill="#D9CCEB" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg><div class="held" id="held"></div></div>
  <div class="pile">${pileIdx.map((d,j)=>{const row=2-Math.floor(j/5),col=j%5;return `<div style="position:absolute;left:calc(${30+col*14+(row%2)*6}% - 34px);bottom:${row*30-12}px;width:68px;transform:rotate(${((j*7)%5-2)*9}deg)">${dollSvg(d,{plain:1})}</div>`}).join('')}</div><div class="chute">나오는 곳</div></div>
- <div class="ctrl"><div class="stick" aria-hidden="true"></div><button class="grab" id="grab" ${S.tickets?'':'disabled'}>${S.tickets?'잡기!':'뽑기권 없음'}</button></div>
- <div class="tray" id="tray"><small>${S.tickets?'집게가 움직일 때 잡기를 눌러요!':'공부를 끝내면 뽑기권이 생겨요'}</small></div></div>
- <div class="card"><h3>뽑기권 모으는 법</h3><p style="margin:0">한 판(6문제)을 끝낼 때마다 1장, 하루 공부를 다 끝내면 1장 더, 레벨이 오를 때도 1장! 코인 60개로 바꿀 수도 있어요.</p><button class="btn" id="buy" style="margin-top:10px" ${S.coins>=60?'':'disabled'}>코인 60개 → 뽑기권 1장</button></div>`;
+ <div class="ctrl"><div class="stick" aria-hidden="true"></div><button class="grab" id="grab" ${S.pend.length?'':'disabled'}>${S.pend.length?(S.pend[0].bonus?'보너스 잡기!':'잡기!'):'미션 먼저!'}</button></div>
+ <div class="tray" id="tray"><small>${S.pend.length?`이번엔 ${TIER[S.pend[0].s].n}${S.pend[0].bonus?' (바구니 보너스)':''}! 집게가 움직일 때 잡기!`:'오늘 미션(두 판)을 끝내면 인형을 뽑을 수 있어요'}</small></div></div>
+ <div class="card"><h3>인형 받는 법</h3><p style="margin:0 0 6px">하루 미션(12문제)을 끝내면 인형 1개를 뽑아요. 첫 번에 맞힌 문제가 많을수록 더 큰 인형!</p><div class="tiers">${TIER.map((t,k)=>`<div>${dollSvg([0,4,16][k],{plain:1})}<b>${t.n}</b>${['0~6개','7~9개','10~12개'][k]}</div>`).join('')}</div><p class="small" style="margin:8px 0 0">미션을 5번, 10번, 15번, 20번 끝내면 바구니가 커지고 보너스 인형이 나와요. 10번째와 20번째엔 전설 인형!</p></div>`;
  const claw=$('#claw'),glass=$('#glass');let t0=performance.now(),run=true,x=0;
  const W=()=>glass.clientWidth;const swing=t=>{if(!run||!claw.isConnected)return;const w=W();x=w*(.5+.32*Math.sin((t-t0)/900));claw.style.transform=`translateX(${x}px)`;requestAnimationFrame(swing)};requestAnimationFrame(swing);
- $('#buy').onclick=()=>{if(S.coins<60)return;S.coins-=60;S.tickets++;save();snd('pop');toast('뽑기권 1장을 받았어요!');run=false;V.claw();setTabs()};
- $('#grab').onclick=async()=>{if(clawBusy||!S.tickets)return;clawBusy=true;run=false;S.tickets--;S.pulls++;const id=rollDoll();const isNew=!S.dolls[id];S.dolls[id]=(S.dolls[id]||0)+1;S.sinceNew=isNew?0:S.sinceNew+1;save();setTabs();const tp=document.querySelector('.pill.tick');if(tp)tp.lastChild.textContent=S.tickets;
-  const g=$('#grab');g.disabled=true;g.textContent='두근두근…';snd('grab');const cable=$('#cable'),hand=$('#hand'),held=$('#held');held.innerHTML=dollSvg(id,{plain:1});
+  $('#grab').onclick=async()=>{if(clawBusy||!S.pend.length)return;clawBusy=true;run=false;const pd=S.pend.shift();S.pulls++;const tier=pd.s,id=rollDoll(tier,pd.f);const isNew=!S.dolls[id];S.dolls[id]=(S.dolls[id]||0)+1;S.basket.push({i:id,s:tier,d:today(),day:pd.day});S.justAdded=1;if(!pd.bonus){S.missions++;const b=BONUS[S.missions];if(b)S.pend.push({s:b.s,f:b.f,bonus:S.missions})}save();setTabs();const tp=document.querySelector('.pill.tick');if(tp)tp.lastChild.textContent=S.basket.length;
+  const g=$('#grab');g.disabled=true;g.textContent='두근두근…';snd('grab');const cable=$('#cable'),hand=$('#hand'),held=$('#held');held.innerHTML=dollSvg(id,{plain:1});held.style.width=(70*[1,1.25,1.5][tier])+'px';
   const depth=glass.clientHeight-150;await tw(900,k=>cable.style.height=(24+depth*eio(k))+'px');hand.classList.add('shut');await sleep(380);held.style.opacity=1;
   await tw(800,k=>{cable.style.height=(24+depth*(1-eio(k)))+'px';claw.style.transform=`translateX(${x}px) rotate(${Math.sin(k*18)*6*(1-k)}deg)`});
   const x0=x,x1=50;await tw(900,k=>{x=x0+(x1-x0)*eio(k);claw.style.transform=`translateX(${x}px) rotate(${Math.sin(k*14)*4}deg)`});
   hand.classList.remove('shut');await tw(450,k=>{held.style.transform=`translateY(${k*k*140}px)`;held.style.opacity=1-k});
-  const tray=$('#tray'),rc=['#FF8FB1','#B79BFF','#FFC93C'][DOLLS[id].r];tray.innerHTML=`<div class="cap" id="cap" style="--cc:${rc}" role="button" tabindex="0" aria-label="캡슐 열기"><div class="t"></div><div class="b"></div></div><small style="position:absolute;bottom:4px">캡슐을 눌러서 열어 봐!</small>`;snd('pop');
+  const tray=$('#tray'),rc=['#FF8FB1','#5FCFAE','#FFC93C'][tier];tray.innerHTML=`<div class="cap" id="cap" style="--cc:${rc};scale:${[1,1.12,1.25][tier]}" role="button" tabindex="0" aria-label="캡슐 열기"><div class="t"></div><div class="b"></div></div><small style="position:absolute;bottom:4px">캡슐을 눌러서 열어 봐!</small>`;snd('pop');
   const cap=$('#cap');setTimeout(()=>cap.classList.add('wig'),700);
-  const open=()=>{if(cap.classList.contains('open'))return;cap.classList.remove('wig');cap.classList.add('open');snd('lv');const r=cap.getBoundingClientRect();burst(r.left+48,r.top+48,70,{v:9});setTimeout(()=>reveal(id,isNew),RM?0:450)};
+  const open=()=>{if(cap.classList.contains('open'))return;cap.classList.remove('wig');cap.classList.add('open');snd('lv');const r=cap.getBoundingClientRect();burst(r.left+48,r.top+48,70,{v:9});setTimeout(()=>reveal(id,isNew,tier),RM?0:450)};
   cap.onclick=open;cap.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};clawBusy=false};
 };
-function reveal(id,isNew){const D=DOLLS[id];if(D.r>0||isNew)fireworks(D.r===2?10:5);else confetti();
- modal(`<div class="reveal" style="--rc:${['#FFD1E1','#D8C8FF','#FFE07A'][D.r]}"><div class="rays"></div>${dollSvg(id)}</div><p>${isNew?'<span class="new">NEW!</span> ':''}<span class="rar r${D.r}">${RAR[D.r]}</span></p><h2>${D.n}</h2><p>${D.d}</p><p class="small">${isNew?'인형 선반에 새로 놓였어요!':`또 만났다! 친밀도 하트 ${S.dolls[id]}개`}</p><button class="cta" id="m1">${S.tickets?`한 번 더 뽑기 (${S.tickets}장)`:'인형 선반 보기'}</button><button class="cta ghost" id="m2">${S.partner===id?'지도로 가기':'파트너로 정하기'}</button>`,o=>{o.querySelector('#m1').onclick=()=>{closeModal();go(S.tickets?'claw':'shelf')};o.querySelector('#m2').onclick=()=>{closeModal();if(S.partner!==id){S.partner=id;save();toast(`${D.n}${josa(D.n,'이','가')} 새 파트너가 됐어요!`)}go('home')}});checkBadges()}
+function reveal(id,isNew,tier=0){const D=DOLLS[id];if(D.r>0||isNew||tier>0)fireworks(D.r===2?12:tier===2?9:5);else confetti();
+ modal(`<div class="reveal" style="--rc:${['#FFD1E1','#D8C8FF','#FFE07A'][D.r]}"><div class="rays"></div>${dollSvg(id)}</div><p>${isNew?'<span class="new">NEW!</span> ':''}<span class="tierwin t${tier}" style="font-size:17px;padding:2px 12px;animation:none">${TIER[tier].n}</span> <span class="rar r${D.r}">${RAR[D.r]}</span></p><h2 style="font-size:40px">${rb(D.n)}</h2><p>${D.d}</p><p class="small">${isNew?'처음 만난 친구예요!':`또 만났다! 친밀도 하트 ${S.dolls[id]}개`}</p><button class="cta" id="m1">내 바구니에 넣기</button><button class="cta ghost" id="m2">${S.partner===id?'바구니 보기':'파트너로 정하고 바구니에 넣기'}</button>`,o=>{o.querySelector('#m1').onclick=()=>{closeModal();go('shelf')};o.querySelector('#m2').onclick=()=>{closeModal();if(S.partner!==id){S.partner=id;save();toast(`${D.n}${josa(D.n,'이','가')} 새 파트너가 됐어요!`)}go('shelf')}});checkBadges()}
 
 /* ============ shelf ============ */
-V.shelf=()=>{const n=owned();
- app.innerHTML=topbar()+`<h1 style="font-size:32px;margin:6px 0 4px">인형 선반</h1><p style="margin:0 0 10px">${DOLLS.length}개 중 <b style="font:24px Jua;color:var(--cherry)">${n}</b>개 모았어요</p><div class="xpbar" style="width:100%;height:16px;margin-bottom:12px"><span style="width:${n/DOLLS.length*100}%;background:linear-gradient(90deg,var(--pink),var(--cherry))"></span></div>
+V.shelf=()=>{const n=owned();const bi=bLevel(),B=BASKETS[bi],nx=BASKETS[bi+1];
+ app.innerHTML=topbar()+`<h1 style="font-size:44px;margin:6px 0 0">${rb('내 바구니')}</h1><p style="margin:0"><b style="font:20px Jua">${B.n}</b> · 인형 <b style="font:24px Jua;color:var(--cherry)">${S.basket.length}</b>개 · ${nx?`미션 ${nx.at-S.missions}번 더 하면 ${nx.n}!`:'최고의 바구니 완성!'}</p>
+ <div class="bk" id="bk" style="--bc:${B.c}"></div>${S.pend.length?`<button class="cta alt" data-go="claw">${S.pend[0].bonus?'바구니 보너스 인형 뽑기!':'남은 인형 뽑으러 가기'}</button>`:''}
+ <h2 style="font-size:26px;margin:18px 0 4px">인형 도감</h2><p style="margin:0 0 10px">${DOLLS.length}종 중 <b style="font:24px Jua;color:var(--cherry)">${n}</b>종을 만났어요</p><div class="xpbar" style="width:100%;height:16px;margin-bottom:12px"><span style="width:${n/DOLLS.length*100}%;background:linear-gradient(90deg,var(--pink),var(--cherry))"></span></div>
  <div class="shelf">${DOLLS.map((d,i)=>{const h=S.dolls[i];return `<button class="slot r${d.r} ${h?'':'miss'} ${S.partner===i?'pt':''}" data-i="${i}">${dollSvg(i,{plain:!h})}<b>${h?d.n:'???'}</b><small>${h?`${RAR[d.r]} · 하트 ${h}`:RAR[d.r]}</small></button>`}).join('')}</div>
  <div class="card"><h3>파트너 꾸미기</h3><p class="small" style="margin-top:0">코인으로 장식을 사서 파트너에게 입혀요.</p><div class="shop">${ACC.map(a=>{const own=S.acc.owned.includes(a.id),on=S.acc[a.s]===a.id,lk=a.lv&&level()<a.lv;return `<div class="item">${pDoll({[a.s]:a.id})}<b>${a.n}</b><button class="sbtn ${on?'on':own?'':lk||S.coins<a.p?'off':''}" data-a="${a.id}">${on?'입는 중 · 벗기':own?'입히기':lk?`Lv.${a.lv}에 열려요`:`${a.p} 코인`}</button></div>`}).join('')}</div></div>`;
+ drawBasket();app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ if(bi>S.bShown){S.bShown=bi;save();setTimeout(()=>{fireworks(8);snd('lv');modal(`<h2>${rb('바구니가 커졌어요!')}</h2><p style="font:22px Jua">${B.n}</p><p>미션을 ${S.missions}번이나 끝냈어요. 티끌 모아 태산!${BONUS[S.missions]?'<br>보너스 인형도 뽑을 수 있어요!':''}</p><button class="cta" id="mOk">${BONUS[S.missions]&&S.pend.length?'보너스 인형 뽑기':'좋아요!'}</button>`,o=>o.querySelector('#mOk').onclick=()=>{closeModal();if(S.pend.length)go('claw')})},S.justAdded?1500:300)}
+ S.justAdded=0;save();
  app.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,d=DOLLS[i];if(!S.dolls[i]){toast('뽑기 기계에서 만날 수 있어요!');return}modal(`<div class="reveal" style="--rc:${['#FFD1E1','#D8C8FF','#FFE07A'][d.r]}"><div class="rays"></div>${dollSvg(i)}</div><span class="rar r${d.r}">${RAR[d.r]}</span><h2>${d.n}</h2><p>${d.d}</p><p class="small">친밀도 하트 ${S.dolls[i]}개</p><button class="cta" id="m1">${S.partner===i?'지금 파트너예요':'파트너로 정하기'}</button><button class="cta ghost" id="m2">닫기</button>`,o=>{o.querySelector('#m1').onclick=()=>{S.partner=i;save();closeModal();snd('pop');go('shelf')};o.querySelector('#m2').onclick=closeModal})});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ACC.find(x=>x.id===b.dataset.a),own=S.acc.owned.includes(a.id);if(S.acc[a.s]===a.id){S.acc[a.s]=null}else if(own){S.acc[a.s]=a.id}else{if(a.lv&&level()<a.lv){toast(`레벨 ${a.lv}이 되면 살 수 있어요!`);return}if(S.coins<a.p){toast(`코인이 ${a.p-S.coins}개 더 필요해요. 문제를 풀어 모아요!`);return}S.coins-=a.p;S.acc.owned.push(a.id);S.acc[a.s]=a.id;snd('lv');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,40)}save();checkBadges();V.shelf()})};
+
+function drawBasket(){const el=$('#bk');if(!el)return;const W=el.clientWidth||340,items=S.basket,justNew=S.justAdded;
+ const rows=[];let row=[],x=0;items.forEach((it,k)=>{const w=TW[it.s||0]*W;if(x+w>W*.96&&row.length){rows.push(row);row=[];x=0}row.push({it,k,w,x});x+=w*.82});if(row.length)rows.push(row);
+ const front=W*.2;let y=front*.2,html='';rows.forEach((r,ri)=>{const rw=r.reduce((m,o)=>Math.max(m,o.w),0),span=r.length?r[r.length-1].x+r[r.length-1].w:0,off=(W-span)/2;r.forEach(o=>{const j=((o.k*37)%9-4);html+=`<div class="bk-d t${o.it.s||0}${justNew&&o.k===items.length-1?' drop':''}" style="left:${(off+o.x).toFixed(1)}px;bottom:${(y+Math.abs(j)).toFixed(1)}px;width:${o.w.toFixed(1)}px;z-index:${100-ri};transform:rotate(${j*2}deg)">${dollSvg(o.it.i,{plain:1})}</div>`});y+=rw*.5});
+ const H=Math.max(W*.55,y+W*.32);
+ el.innerHTML=`<div class="bk-in" style="height:${H.toFixed(0)}px"><div class="bk-handle" style="bottom:${(W*.25).toFixed(0)}px;height:${(W*.5).toFixed(0)}px"></div><div class="bk-back" style="height:${(W*.4).toFixed(0)}px"></div>${html}<div class="bk-front" style="height:${front.toFixed(0)}px"><span>${items.length?BASKETS[bLevel()].n:'오늘 미션을 끝내면 첫 인형이 쏙!'}</span></div></div>`;
+ if(justNew)setTimeout(()=>{const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,40,{v:7,sh:'s'});snd('pop')},RM?0:1100)}
 
 /* ============ me (kid stats) ============ */
 function lineChart(el,data){const draw=()=>{const w=el.clientWidth||300,h=190,pl=34,pr=12,pt=14,pb=30;if(!data.length){el.innerHTML=`<text x="${w/2}" y="95" text-anchor="middle" font-size="15" fill="currentColor">공부를 하면 그래프가 그려져요</text>`;return}const xs=i=>pl+(data.length===1?(w-pl-pr)/2:i*(w-pl-pr)/(data.length-1)),ys=v=>pt+(100-v)/100*(h-pt-pb);let s='';for(const v of[0,50,100])s+=`<line x1="${pl}" x2="${w-pr}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${ys(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`;s+=`<polyline points="${data.map((d,i)=>xs(i)+','+ys(d.v)).join(' ')}" fill="none" stroke="#FF4F7B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;const every=Math.ceil(data.length/7);data.forEach((d,i)=>{s+=`<circle cx="${xs(i)}" cy="${ys(d.v)}" r="5" fill="#FF4F7B" stroke="var(--card)" stroke-width="2"/>`;if(i%every===0||i===data.length-1)s+=`<text x="${xs(i)}" y="${h-8}" text-anchor="middle" font-size="13" fill="var(--mut)">${esc(d.l)}</text>`});const L=data[data.length-1];s+=`<text x="${Math.min(xs(data.length-1),w-pr-20)}" y="${ys(L.v)-10}" text-anchor="middle" font-size="14" font-family="Jua" fill="#FF4F7B">${L.v}%</text>`;el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=s};draw();const ro=new ResizeObserver(draw);ro.observe(el)}
 const dayData=()=>Object.keys(S.log).sort().map(k=>{const L=S.log[k],d=parseD(k);return{l:`${d.getMonth()+1}/${d.getDate()}`,v:L.n?Math.round(L.first/L.n*100):0,n:L.n,sec:L.sec,k}});
 V.me=()=>{const L=level(),tot=Object.values(S.log).reduce((a,l)=>a+l.n,0),fst=Object.values(S.log).reduce((a,l)=>a+l.first,0);
- app.innerHTML=topbar()+`<h1 style="font-size:32px;margin:6px 0 10px">내 기록</h1><div class="hero" style="text-align:center"><div style="width:130px;margin:auto">${pDoll()}</div><h2 style="font-size:28px">레벨 ${L}</h2><p style="margin:2px 0 8px">다음 레벨까지 ${xpFor(L+1)-S.xp} XP</p><div class="xpbar" style="width:100%;height:16px"><span style="width:${Math.round((S.xp-xpFor(L))/(xpFor(L+1)-xpFor(L))*100)}%"></span></div></div>
+ app.innerHTML=topbar()+`<h1 style="font-size:44px;margin:6px 0 10px">${rb('내 기록')}</h1><div class="hero" style="text-align:center"><div style="width:130px;margin:auto">${pDoll()}</div><h2 style="font-size:28px">레벨 ${L}</h2><p style="margin:2px 0 8px">다음 레벨까지 ${xpFor(L+1)-S.xp} XP</p><div class="xpbar" style="width:100%;height:16px"><span style="width:${Math.round((S.xp-xpFor(L))/(xpFor(L+1)-xpFor(L))*100)}%"></span></div></div>
  <div class="kpis"><div><b>${doneDays()}</b><span>끝낸 날 / 20</span></div><div><b>${starsTotal()}</b><span>모은 별</span></div><div><b>${streak()}</b><span>연속 공부일</span></div><div><b>${tot}</b><span>푼 문제</span></div><div><b>${tot?Math.round(fst/tot*100):0}%</b><span>첫 번에 정답</span></div><div><b>${S.best}</b><span>최고 콤보</span></div></div>
  <div class="card"><h3>날마다 정답률</h3><svg class="chart" id="ch"></svg></div>
  <div class="card"><h3>4주 모험 지도</h3>${WORLDS.map((W,w)=>{const n=DAYS.filter((d,i)=>d.w===w&&S.days[i]?.done).length;return `<div class="wk"><span>${W.n}</span><div><span style="width:${n*20}%;background:${W.c}"></span></div><b>${n}/5</b></div>`}).join('')}</div>
@@ -724,7 +815,7 @@ V.parent=()=>{if(!pOK){app.innerHTML=`<h1 style="font-size:32px;margin:16px 0 8p
  ${weak.length?`<div class="card" style="background:#FFF0D2;color:#5B3B00"><h3>다시 보면 좋을 단원</h3><p style="margin:0">${weak.map(([d,i,u])=>`${i+1}일차 ${d.s} (첫 시도 ${Math.round(u.first/u.n*100)}%)`).join(', ')} — 지도에서 끝낸 칸을 누르면 언제든 다시 연습할 수 있어요.</p></div>`:''}
  <div class="card"><h3>단원별 정답률</h3><p class="small" style="margin-top:0">막대는 첫 시도 정답률이에요. 초록 80% 이상, 주황 60% 이상, 분홍은 다시 보면 좋아요.</p>${WORLDS.map((W,w)=>`<p style="margin:12px 0 2px;font:17px Jua;color:${W.c}">${W.n} · ${W.sub.split('· ')[1]}</p>`+DAYS.map((d,i)=>[d,i]).filter(([d])=>d.w===w).map(([d,i])=>{const u=S.unit[i];const fp=u&&u.n?Math.round(u.first/u.n*100):0,op=u&&u.n?Math.round(u.ok/u.n*100):0;return `<div class="urow${u?'':' none'}"><div><b>${i+1}일차 ${d.s}</b><span class="small"> ${d.g}${u?' · '+u.days.map(k=>{const x=parseD(k);return `${x.getMonth()+1}/${x.getDate()}`}).join(', '):''}</span></div><div class="small">${u?`${u.n}문제 · 첫 시도 <b style="color:var(--ink)">${fp}%</b> · 힌트 후 ${op}%`:'아직 안 함'}</div>${u?`<div class="bar"><span style="width:${Math.max(fp,3)}%;background:${fp>=80?'var(--good)':fp>=60?'var(--warm)':'var(--cherry)'}"></span></div>`:''}</div>`}).join('')).join('')}</div>
  <div class="card"><h3>학습 달력</h3><div class="cal">${['일','월','화','수','목','금','토'].map(x=>`<div class="hd">${x}</div>`).join('')}${cal.map(d=>{const L=S.log[dkey(d)];return `<div class="${L?'st':''}"><b>${d.getMonth()+1}/${d.getDate()}</b>${L?`${Math.max(1,Math.round(L.sec/60))}분<br>${L.n}문제`:''}</div>`}).join('')}</div></div>
- <div class="card"><h3>날짜별 첫 시도 정답률</h3><svg class="chart" id="ch"></svg></div>
+ <div class="card"><h3>보상 규칙</h3><p style="margin:0">하루 미션(6문제 두 판, 12문제)을 끝내면 인형 1개를 뽑아요. 첫 시도 정답 0~6개는 보통 인형, 7~9개는 큰 인형, 10~12개는 반짝 특대 인형이에요. 미션 5·10·15·20번째에 바구니가 커지고 보너스 인형이 나와요. 지금 바구니: ${BASKETS[bLevel()].n}, 인형 ${S.basket.length}개.</p></div><div class="card"><h3>날짜별 첫 시도 정답률</h3><svg class="chart" id="ch"></svg></div>
  <div class="card"><h3>설정</h3><label class="sw"><span>하루에 여러 일차 진행 허용<br><span class="small">끄면 하루 한 칸만 새로 열려요(권장).</span></span><input type="checkbox" id="ahead" ${S.set.ahead?'checked':''}></label><label class="sw"><span>효과음</span><input type="checkbox" id="snd" ${S.set.sound?'checked':''}></label></div>
  ${installCard()}
  <div class="card"><h3>기록 옮기기와 백업</h3><p class="small" style="margin-top:0">다른 폰이나 브라우저로 옮길 때, 아래 백업 코드를 복사해 두었다가 새 기기의 이 화면에 붙여 넣으세요.</p><textarea id="bk" readonly></textarea><div class="row" style="margin:8px 0 14px"><button class="btn" id="cp">백업 코드 복사</button></div><textarea id="rs" placeholder="백업 코드를 여기에 붙여 넣기"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="rb">불러오기</button><button class="btn red" id="rst">처음부터 다시</button></div></div>
