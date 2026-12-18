@@ -771,7 +771,7 @@ V.home=()=>{
 };
 function bkLine(){const i=bLevel(),nx=BASKETS[i+1];return `<button class="bkline" data-go="shelf"><b>${BASKETS[i].n}</b><span>${S.basket.length}개</span><div class="xpbar"><span style="width:${nx?Math.round((S.missions-BASKETS[i].at)/(nx.at-BASKETS[i].at)*100):100}%;background:linear-gradient(90deg,var(--pink),var(--cherry))"></span></div><span>${nx?`다음 바구니까지 ${nx.at-S.missions}일`:'완성!'}</span></button>`}
 function story(done){const pd=S.partner??0;const SC=[
- ()=>`<div class="hero">${dollSvg(pd)}</div><h2 style="font-size:40px;margin:6px 0 0">${rb('안녕, 수영아!')}</h2><p class="say">나는 수영이를 응원하러 온<br>인형 친구야. 콩닥콩닥!</p>`,
+ ()=>`<div class="hero">${dollSvg(pd)}</div><h2 style="font-size:40px;margin:6px 0 0">${rb('안녕, 수영아!')}</h2><p class="say">신선나라 이모야.<br>수영이를 응원하려고<br>인형 친구들이랑 이 놀이터를 만들었어!</p>`,
  ()=>`<div class="hero">${dollSvg(pd)}</div><p class="say">수학이 좀 어렵게 느껴졌지?<br>괜찮아. 누구나 처음엔 그래.<br>조금씩 하면 반드시 늘어!</p>`,
  ()=>`<div class="dots12">${Array(12).fill(0).map((_,i)=>`<i class="f" style="animation-delay:${.3+i*.12}s"></i>`).join('')}</div><p class="say">하루에 딱 12문제, 10분이면 끝!<br>한 화면에 한 문제씩,<br>틀려도 힌트가 도와줘.</p>`,
  ()=>`<div class="basket">${[0,4,16].map((d,k)=>`<div class="dd" style="left:${k*62}px;animation-delay:${.4+k*.5}s;width:${[58,70,82][k]}px">${dollSvg(d,{plain:1})}</div>`).join('')}<div class="bb"></div></div><p class="say">미션을 끝내면 인형이 바구니에 쏙!<br>첫 번에 많이 맞힐수록<br>더 큰 인형이 나와.</p>`,
