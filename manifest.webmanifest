@@ -1,0 +1,17 @@
+{
+  "name": "콩닥콩닥 수학 뽑기",
+  "short_name": "콩닥 수학",
+  "description": "초등 3학년 복습과 4학년 예습을 4주 동안 하루 12분씩, 인형뽑기 보상과 함께하는 수학 학습 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFE3EC",
+  "theme_color": "#FFB5CC",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
