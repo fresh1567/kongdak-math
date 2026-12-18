@@ -259,7 +259,7 @@ body.playing #tabs{display:none}
 @keyframes jig{50%{transform:rotate(14deg)}}
 .grab{flex:1;min-height:70px;border-radius:999px;background:var(--butter);color:#6B4400;font:30px var(--f1);box-shadow:0 7px 0 #E3B33C}
 .grab:active{transform:translateY(5px);box-shadow:0 2px 0 #E3B33C}
-.grab[disabled]{opacity:.55}
+.grab[disabled]{opacity:.55}.grab.goto{font-size:26px;background:var(--mint);box-shadow:0 6px 0 #2FA57E;color:#fff;animation:bounceS 1.4s ease-in-out infinite}.nsmsg{display:block;font:19px/1.45 var(--f1);font-weight:400;color:var(--ink);text-align:center}
 .tray{height:118px;margin-top:12px;border-radius:20px;background:rgba(255,255,255,.55);display:grid;place-items:center;position:relative;overflow:visible}
 .tray>small{color:#8a3a58;font-size:15px}
 .cap{width:96px;height:96px;position:relative;animation:capin .7s cubic-bezier(.2,1.6,.4,1);cursor:pointer}
@@ -826,16 +826,20 @@ function rest(){document.body.classList.add('playing');MUS.set('rest');const tot
 /* ============ claw machine ============ */
 function rollDoll(t,f){if(f!=null)return f;const all=DOLLS.map((_,i)=>i).filter(i=>DOLLS[i].r<2),pool=all.filter(i=>DOLLS[i].r===(t===2?1:0)),pf=pool.filter(i=>!S.dolls[i]),fresh=all.filter(i=>!S.dolls[i]);if(pf.length)return pick(pf);if(fresh.length&&t<2)return pick(fresh.filter(i=>DOLLS[i].r===0).length?fresh.filter(i=>DOLLS[i].r===0):fresh);return pick(pool)}
 let clawBusy=false;
-V.claw=()=>{const pileIdx=shuf(DOLLS.map((_,i)=>i)).slice(0,15);
+function clawHint(){const ni=nextIdx();
+ if(ni===-1)return{btn:'바구니 보러 가기',msg:'수영아, 4주 대모험을 다 끝냈어! 정말 대단해!<br>모은 인형들을 구경하러 가 볼까?',go:'shelf'};
+ if(isUnlocked(ni)){const two=!!S.days[ni]?.st?.[0];return two?{btn:'2판 하러 가기',msg:'수영아, 1판 끝! 정말 잘했어.<br>2판만 더 하면 오늘의 인형을 뽑을 수 있어요!',start:ni}:{btn:'공부하러 가기',msg:'수영이는 오늘의 공부를 하고 오세요!<br>미션을 끝내면 여기서 인형을 뽑을 수 있어요.',start:ni}}
+ return{btn:'바구니 보러 가기',msg:'수영아, 오늘 인형은 벌써 바구니에 쏙!<br>내일 공부하고 또 뽑으러 와요.',go:'shelf'}}
+V.claw=()=>{const ns=clawHint();const pileIdx=shuf(DOLLS.map((_,i)=>i)).slice(0,15);
  app.innerHTML=topbar()+`<div class="cab"><div class="marq">콩닥 인형뽑기<div class="bulbs">${'<span></span>'.repeat(12)}</div></div>
  <div class="glass" id="glass"><div class="rail"></div><div class="claw" id="claw"><div class="cable" id="cable"></div><svg class="hand" id="hand" viewBox="0 0 84 60"><rect x="28" y="0" width="28" height="16" rx="6" fill="#B9A3D6" stroke="${INK}" stroke-width="3"/><g class="pl"><path d="M30 14 Q12 30 20 52 Q24 56 28 52 Q22 34 36 18" fill="#D9CCEB" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g><g class="pr"><path d="M54 14 Q72 30 64 52 Q60 56 56 52 Q62 34 48 18" fill="#D9CCEB" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg><div class="held" id="held"></div></div>
  <div class="pile">${pileIdx.map((d,j)=>{const row=2-Math.floor(j/5),col=j%5;return `<div style="position:absolute;left:calc(${30+col*14+(row%2)*6}% - 34px);bottom:${row*30-12}px;width:68px;transform:rotate(${((j*7)%5-2)*9}deg)">${dollSvg(d,{plain:1})}</div>`}).join('')}</div><div class="chute">나오는 곳</div></div>
- <div class="ctrl"><div class="stick" aria-hidden="true"></div><button class="grab" id="grab" ${S.pend.length?'':'disabled'}>${S.pend.length?(S.pend[0].bonus?'보너스 잡기!':'잡기!'):'미션 먼저!'}</button></div>
- <div class="tray" id="tray"><small>${S.pend.length?`이번엔 ${TIER[S.pend[0].s].n}${S.pend[0].bonus?' (바구니 보너스)':''}! 집게가 움직일 때 잡기!`:'오늘 미션(두 판)을 끝내면 인형을 뽑을 수 있어요'}</small></div></div>
+ <div class="ctrl"><div class="stick" aria-hidden="true"></div><button class="grab ${S.pend.length?'':'goto'}" id="grab">${S.pend.length?(S.pend[0].bonus?'보너스 잡기!':'잡기!'):ns.btn}</button></div>
+ <div class="tray" id="tray"><small>${S.pend.length?`이번엔 ${TIER[S.pend[0].s].n}${S.pend[0].bonus?' (바구니 보너스)':''}! 집게가 움직일 때 잡기!`:`<b class="nsmsg">${ns.msg}</b>`}</small></div></div>
  <div class="card"><h3>인형 받는 법</h3><p style="margin:0 0 6px">하루 미션(12문제)을 끝내면 인형 1개를 뽑아요. 첫 번에 맞힌 문제가 많을수록 더 큰 인형!</p><div class="tiers">${TIER.map((t,k)=>`<div>${dollSvg([0,4,16][k],{plain:1})}<b>${t.n}</b>${['0~6개','7~9개','10~12개'][k]}</div>`).join('')}</div><p class="small" style="margin:8px 0 0">미션을 5번, 10번, 15번, 20번 끝내면 바구니가 커지고 보너스 인형이 나와요. 10번째와 20번째엔 전설 인형!</p></div>`;
  const claw=$('#claw'),glass=$('#glass');let t0=performance.now(),run=true,x=0;
  const W=()=>glass.clientWidth;const swing=t=>{if(!run||!claw.isConnected)return;const w=W();x=w*(.5+.32*Math.sin((t-t0)/900));claw.style.transform=`translateX(${x}px)`;requestAnimationFrame(swing)};requestAnimationFrame(swing);
-  $('#grab').onclick=async()=>{if(clawBusy||!S.pend.length)return;clawBusy=true;run=false;const pd=S.pend.shift();S.pulls++;const tier=pd.s,id=rollDoll(tier,pd.f);const isNew=!S.dolls[id];S.dolls[id]=(S.dolls[id]||0)+1;S.basket.push({i:id,s:tier,d:today(),day:pd.day});S.justAdded=1;if(!pd.bonus){S.missions++;const b=BONUS[S.missions];if(b)S.pend.push({s:b.s,f:b.f,bonus:S.missions})}save();setTabs();const tp=document.querySelector('.pill.tick');if(tp)tp.lastChild.textContent=S.basket.length;
+  $('#grab').onclick=async()=>{if(!S.pend.length&&!clawBusy){run=false;if(ns.start!=null)startDay(ns.start);else go(ns.go);return}if(clawBusy||!S.pend.length)return;clawBusy=true;run=false;const pd=S.pend.shift();S.pulls++;const tier=pd.s,id=rollDoll(tier,pd.f);const isNew=!S.dolls[id];S.dolls[id]=(S.dolls[id]||0)+1;S.basket.push({i:id,s:tier,d:today(),day:pd.day});S.justAdded=1;if(!pd.bonus){S.missions++;const b=BONUS[S.missions];if(b)S.pend.push({s:b.s,f:b.f,bonus:S.missions})}save();setTabs();const tp=document.querySelector('.pill.tick');if(tp)tp.lastChild.textContent=S.basket.length;
   const g=$('#grab');g.disabled=true;g.textContent='두근두근…';snd('grab');const cable=$('#cable'),hand=$('#hand'),held=$('#held');held.innerHTML=dollSvg(id,{plain:1});held.style.width=(70*[1,1.25,1.5][tier])+'px';
   const depth=glass.clientHeight-150;await tw(900,k=>cable.style.height=(24+depth*eio(k))+'px');hand.classList.add('shut');await sleep(380);held.style.opacity=1;
   await tw(800,k=>{cable.style.height=(24+depth*(1-eio(k)))+'px';claw.style.transform=`translateX(${x}px) rotate(${Math.sin(k*18)*6*(1-k)}deg)`});
