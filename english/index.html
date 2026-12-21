@@ -329,8 +329,22 @@ let AC=null;
 function snd(k){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();const q={ok:[[660,0],[880,.09],[1320,.18]],no:[[494,0],[392,.12],[587,.28]],hint:[[784,0],[988,.08]],fan:[[523,0],[659,.12],[784,.24],[1047,.36],[1319,.5],[1047,.5]],tap:[[900,0]]}[k];const t=AC.currentTime+.01;for(const[f,d]of q){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.16,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.26);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.3)}}catch(e){}}
 const noTTS=!('speechSynthesis'in window);let mute=noTTS,keep=null,fails=0;const fail=()=>{if(++fails>=2)mute=true},again=(t,q)=>{if(!noTTS){mute=false;fails=0}return say(t,q)};
 const voice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)),us=v.filter(x=>/US/i.test(x.lang));return us.find(x=>/David|Guy|Mark|Aaron|Alex|Male/.test(x.name)&&!/Female/.test(x.name))||us[0]||v[0]};
+/* 영어 음성 파일(voice/*.bin, 16kHz 4비트 ADPCM)을 먼저 쓰고, 못 받으면 기기 음성으로 읽습니다. */
+const STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],IDX=[-1,-1,-1,-1,2,4,6,8];
+function wav(b){const n=b.length*2,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let p=0,x=0;for(let i=0;i<n;i++){const c=i&1?b[i>>1]>>4:b[i>>1]&15,s=STEP[x];let q=s>>3;if(c&4)q+=s;if(c&2)q+=s>>1;if(c&1)q+=s>>2;p=Math.max(-32768,Math.min(32767,p+(c&8?-q:q)));x=Math.max(0,Math.min(88,x+IDX[c&7]));v.setInt16(44+i*2,p,true)}return URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}))}
+const slug=t=>t.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''),clips={};
+const clip=t=>clips[t]||(clips[t]=fetch('voice/'+slug(t)+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>wav(new Uint8Array(b))).catch(()=>{delete clips[t];return null}));
+const player=new Audio();player.preload='auto';let turn=0,quiet=false,endClip=null;
+const hush=()=>{turn++;player.pause();if(endClip)endClip();try{speechSynthesis.cancel()}catch(e){}};
+/* 폰은 첫 터치 때 재생기를 한 번 켜 둬야 그 뒤에 저절로 말할 수 있습니다. */
+let unlocked=false;player.onplaying=()=>{unlocked=true;removeEventListener('click',unlock,true)};
+const unlock=()=>{if(unlocked||!player.paused)return;player.src=wav(new Uint8Array(200));player.play().catch(()=>{})};addEventListener('click',unlock,true);
+async function say(text,rate=.8){hush();const me=turn,url=await Promise.race([clip(text),sleep(4000).then(()=>null)]);if(me!==turn)return;
+ if(url){const ok=await new Promise(res=>{const lim=setTimeout(()=>res(true),12000),fin=v=>{clearTimeout(lim);player.onended=player.onerror=endClip=null;res(v)};endClip=()=>fin(true);player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=url;player.defaultPlaybackRate=player.playbackRate=rate<.7?.8:1;player.play().catch(()=>fin(false))});if(me!==turn)return;if(ok){quiet=false;return}}
+ await tts(text,rate);quiet=mute}
 /* 말이 끝나면 풀립니다. 소리가 없는 기기에서도 멈추지 않도록 시간 제한을 둡니다. */
-function say(text,rate=.8){return new Promise(res=>{const guess=700+text.length*85;if(mute)return setTimeout(res,Math.min(guess,1800));
+function tts(text,rate=.8){return new Promise(res=>{const guess=700+text.length*85;if(mute)return setTimeout(res,Math.min(guess,1800));
  let done=false,started=false,a,b;const t0=Date.now();const fin=()=>{if(!done){done=true;clearTimeout(a);clearTimeout(b);res()}};
  try{const vs=speechSynthesis.getVoices();if(vs.length&&!vs.some(x=>/^en/i.test(x.lang))){mute=true;return setTimeout(fin,Math.min(guess,1800))}speechSynthesis.cancel();const u=keep=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate;const v=voice();if(v)u.voice=v;
   u.onstart=()=>{started=true;fails=0};u.onend=()=>{if(Date.now()-t0>200)return fin();fail();setTimeout(fin,Math.min(guess,1800))};u.onerror=e=>{if(/cancel|interrupt/.test(e.error))return fin();fail();setTimeout(fin,Math.min(guess,1800))};
@@ -360,7 +374,7 @@ const isOpen=i=>i===0||S.cur?.day===i||(!!S.days[i-1]?.done&&S.days[i-1].done!==
 const known=()=>Object.keys(S.w).map(w=>W.findIndex(x=>x.w===w)).filter(i=>i>=0);
 const avg=i=>S.w[W[i].w].h/S.w[W[i].w].n,weak=()=>known().sort((a,b)=>avg(b)-avg(a));
 let run=0; /* 화면이 바뀌면 앞 화면의 말하기와 타이머를 무시합니다 */
-const enter=()=>{run++;try{speechSynthesis.cancel()}catch(e){}scrollTo(0,0);return run};
+const enter=()=>{run++;hush();scrollTo(0,0);return run};
 const rank=()=>RANKS.filter(r=>S.pts>=r[0]).pop()[1];
 
 function home(){enter();const n=nextDay(),w=n<0?3:Math.floor(n/5),open=n>=0&&isOpen(n),sk=streak();
@@ -377,7 +391,7 @@ function home(){enter();const n=nextDay(),w=n<0?3:Math.floor(n/5),open=n>=0&&isO
 let G=null; /* 다시 하기는 이어 하기로 저장하지 않습니다 */
 const guest=()=>GUESTS[G.day%5];
 function begin(day,re=false){if(re)G={day,k:0,pts:0,re:true,ids:choose(day)};else{if(S.cur?.day!==day){S.cur={day,k:0,pts:0,ids:choose(day)};save()}G=S.cur}
- const me=enter();snd('hint');app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p">${man('uncle','happy')}</div><div class="p">${man('me','happy')}</div><div class="p">${man('sy','happy')}</div></div><h2 lang="en" style="font-family:var(--en)">Hello! Let's play!</h2><p>승영 이모: 이모부는 영어로만 힌트를 줘.<br>끝까지 듣고, 알 것 같으면 카드를 눌러!</p></div><button class="cta" id="nx">준비 됐어요!</button>`;quit();
+ const me=enter();G.ids.slice(G.k).forEach(i=>[W[i].w,...W[i].h.map(x=>x[0])].forEach(clip));snd('hint');app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p">${man('uncle','happy')}</div><div class="p">${man('me','happy')}</div><div class="p">${man('sy','happy')}</div></div><h2 lang="en" style="font-family:var(--en)">Hello! Let's play!</h2><p>승영 이모: 이모부는 영어로만 힌트를 줘.<br>끝까지 듣고, 알 것 같으면 카드를 눌러!</p></div><button class="cta" id="nx">준비 됐어요!</button>`;quit();
  $('#nx').onclick=()=>G.k<5?riddle():bonus();setTimeout(()=>me===run&&say("Hello! Let's play!"),300)}
 function choose(day){if(DAY[day])return shuf(DAY[day]);const wk=DAY.slice(Math.max(0,day-4),day).flat().filter(i=>i!=null),wq=weak().filter(i=>(day===19||wk.includes(i))&&avg(i)>1.5);return shuf([...new Set([...wq,...shuf(wk)])].slice(0,5))}
 const bar=()=>`<div class="pt"><button id="q">나가기</button><div class="prog" role="img" aria-label="5문제 중 ${G.k}문제 맞힘">${[0,1,2,3,4].map(i=>`<i class="${i<G.k?'on':''}"></i>`).join('')}</div></div>`;
@@ -393,7 +407,7 @@ function riddle(){const me=enter(),id=G.ids[G.k],A=W[id],wk=Math.floor(G.day/5),
  async function open(){lock(true);face('talk');const [en,ko]=A.h[h++];document.querySelectorAll('.hint').forEach(x=>x.classList.remove('new'));
   const b=document.createElement('button');b.className='hint new';b.innerHTML=`<span><b lang="en">${en}</b><small>${wk===0?ko:''}</small></span>${SPK}`;b.onclick=()=>{if(busy||over)return;b.querySelector('small').textContent=ko;lock(true);again(en,.65).then(()=>me===run&&!over&&lock(false))};$('#hs').appendChild(b);
   tk('Listen!','끝까지 들어 봐요.');const bx=$('.box');if(bx){bx.classList.remove('shake');void bx.offsetWidth;bx.classList.add('shake')}snd('hint');await sleep(450);if(me!==run)return;await say(en);if(me!==run)return;
-  lock(false);if(mute)return tk('Read it!','지금은 소리가 안 나와서 글자로 읽어요. 힌트를 누르면 뜻이 보여요.');tk(h===4?'Last hint!':'What is it?',h===4?'마지막 힌트야. 천천히 골라 봐!':wk>0&&h===1?'힌트를 누르면 뜻이 보여요.':'상자 속에 뭐가 있을까?')}
+  lock(false);if(quiet)return tk('Read it!','지금은 소리가 안 나와서 글자로 읽어요. 힌트를 누르면 뜻이 보여요.');tk(h===4?'Last hint!':'What is it?',h===4?'마지막 힌트야. 천천히 골라 봐!':wk>0&&h===1?'힌트를 누르면 뜻이 보여요.':'상자 속에 뭐가 있을까?')}
  mo.onclick=()=>{if(!busy&&h<4)open()};
  cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy)return;if(+b.dataset.i===id){lock(true);solved(A,h,wrong,gs);return}
   if(over)return;wrong++;b.classList.add('x');snd('no');face('gasp','gasp');if(h<4){lock(true);tk('Oh! So close!','앗, 아깝다! 힌트 하나 더 줄게!');setTimeout(()=>me===run&&open(),1700)}
@@ -421,7 +435,7 @@ function listen(){const me=enter(),T=W[pick(G.ids)];app.innerHTML=bar()+`<div cl
  $('#nx').onclick=async()=>{const me=enter();const o=G.ids.map(i=>W[i].w).filter(w=>w!==T.w);let seq;do{seq=shuf([T.w,T.w,T.w,...o,pick(o)])}while(seq[0]===T.w);
   app.innerHTML=bar()+`<div class="mid"><h2>${T.e} 들리면 톡!</h2><p class="heard" id="hd" lang="en"></p><button class="tap" id="tp">톡!</button><p class="msg" id="mg">잘 들어 봐요.</p></div>`;quit();let now='',hit=false,good=0;
   $('#tp').onclick=()=>{if(!now||hit)return;hit=true;if(now===T.w){good++;snd('ok');$('#mg').textContent='맞아, 바로 그거야!'}else{snd('tap');$('#mg').textContent='앗, 다른 단어였어. 다시 귀 쫑긋!'}};
-  await sleep(900);for(const w of seq){if(me!==run)return;now=w;hit=false;$('#mg').textContent='';$('#hd').textContent=mute?w:'';await say(w,.75);if(me!==run)return;if(mute)$('#hd').textContent=w;await sleep(1500);if(me!==run)return;if(w!==T.w&&!hit)$('#mg').textContent='잘 참았어!';now='';$('#hd').textContent='';await sleep(500);if(me!==run)return}
+  await sleep(900);for(const w of seq){if(me!==run)return;now=w;hit=false;$('#mg').textContent='';$('#hd').textContent=quiet?w:'';await say(w,.75);if(me!==run)return;if(quiet)$('#hd').textContent=w;await sleep(1500);if(me!==run)return;if(w!==T.w&&!hit)$('#mg').textContent='잘 참았어!';now='';$('#hd').textContent='';await sleep(500);if(me!==run)return}
   $('.mid').innerHTML=`<h2>${good===3?'귀가 정말 밝은걸!':'끝까지 잘 들었어!'}</h2><p>${T.w} 소리를 3번 중 ${good}번 찾았어요.</p>`;await sleep(1800);if(me===run)finish()}}
 
 function finish(){enter();const w=Math.floor(G.day/5),re=G.re,p=G.pts,day=G.day,g=guest();if(!re){S.days[day]={done:today(),pts:p};S.cur=null;save()}snd('fan');party(80);const full=!re&&day%5===4;
@@ -432,7 +446,7 @@ function notebook(){enter();const k=known(),t=k.reduce((a,i)=>{const r=S.w[W[i].
  <h2 class="sec">맞힌 단어</h2>${k.length?`<p class="rec">단어 <b>${k.length}개</b>, 한 문제에 쓴 힌트 평균 <b>${(t[1]/t[0]).toFixed(1)}개</b>, 끝낸 날 <b>${ds.length}일</b>${bad.length?`<br>한 번 더 볼 단어: <b lang="en">${bad.map(i=>W[i].w).join(', ')}</b>`:''}</p><div class="wl">${k.map(i=>`<button data-i="${i}"><i>${W[i].e}</i><span><b lang="en">${W[i].w}</b><small>${W[i].ko}</small></span></button>`).join('')}</div>`:'<p class="rec">첫 번째 쇼를 하면 맞힌 단어가 여기에 적혀요.</p>'}
  <label class="sw">효과음<input type="checkbox" id="so" ${S.sound?'checked':''}></label>`;
  $('#b').onclick=home;$('#so').onchange=e=>{S.sound=e.target.checked;save()};app.querySelectorAll('.wl button').forEach(b=>b.onclick=()=>again(W[b.dataset.i].w,.65))}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){try{speechSynthesis.cancel()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 home();
 }
