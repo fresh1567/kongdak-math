@@ -447,6 +447,8 @@ function notebook(){enter();const k=known(),t=k.reduce((a,i)=>{const r=S.w[W[i].
  <label class="sw">효과음<input type="checkbox" id="so" ${S.sound?'checked':''}></label>`;
  $('#b').onclick=home;$('#so').onchange=e=>{S.sound=e.target.checked;save()};app.querySelectorAll('.wl button').forEach(b=>b.onclick=()=>again(W[b.dataset.i].w,.65))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+/* 새 버전이 올라오면 첫 화면에 있을 때만 저절로 새로 엽니다. */
+if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if($('#go'))location.reload()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 home();
 }

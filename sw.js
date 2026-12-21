@@ -1,12 +1,12 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둡니다.
 // 앱 파일을 바꿀 때마다 VERSION 숫자를 올려 주세요.
-const VERSION = 'kongdak-v11';
+const VERSION = 'kongdak-v12';
 // 영어 음성은 앱을 새로 올려도 지우지 않습니다. 음성을 다시 녹음하면 숫자를 올려 주세요.
 const VOICE = 'kongdak-voice-1';
 const SHELL = ['./', './index.html', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
   // 페이지는 새 버전을 먼저 시도하고, 인터넷이 없으면 저장본을 씁니다.
   if (req.mode === 'navigate') {
     const page = url.pathname.includes('/english') ? './english/index.html' : './index.html';
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); } return r; }).catch(() => caches.match(page)));
+    // 브라우저가 잠시 저장해 둔 옛 화면 대신 늘 최신 화면을 확인합니다.
+    e.respondWith(fetch(req.url, { cache: 'no-cache', redirect: 'manual' }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); } return r; }).catch(() => caches.match(page)));
     return;
   }
   // 음성 파일은 한 번 받으면 저장본만 씁니다.
