@@ -1,7 +1,7 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둡니다.
 // 앱 파일을 바꿀 때마다 VERSION 숫자를 올려 주세요.
-const VERSION = 'kongdak-v8';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'kongdak-v9';
+const SHELL = ['./', './index.html', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !isFont) return;
   // 페이지는 새 버전을 먼저 시도하고, 인터넷이 없으면 저장본을 씁니다.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; }).catch(() => caches.match('./index.html')));
+    const page = url.pathname.includes('/english') ? './english/index.html' : './index.html';
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); } return r; }).catch(() => caches.match(page)));
     return;
   }
   // 나머지(아이콘, 글꼴)는 저장본을 먼저 쓰고 뒤에서 새로 받아 둡니다.
