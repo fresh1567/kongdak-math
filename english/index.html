@@ -28,7 +28,7 @@ button,a{font:inherit;color:inherit}button{border:0;cursor:pointer}
 .show:before{left:0;border-radius:0 0 60% 0}.show:after{right:0;border-radius:0 0 0 60%}
 .show h1{position:absolute;top:14px;left:0;right:0;text-align:center;margin:0;font:37px/1.05 var(--big);color:var(--sun);z-index:3}
 .beam{position:absolute;left:50%;bottom:0;width:260px;height:100%;transform:translateX(-50%);background:#5553c4;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
-.show .uncle{position:relative;width:122px;z-index:1;margin-right:6px}.show .box{position:relative;width:92px;z-index:1;margin-bottom:6px}
+.show .uncle{position:relative;width:116px;z-index:3}.show .box{position:relative;width:62px;z-index:3;margin:0 -2px 5px}
 .pic{position:relative;border:8px solid #fff;border-radius:16px;overflow:hidden;aspect-ratio:1;background:#fff;box-shadow:0 8px 0 var(--deep);width:100%}
 .pic>svg{display:block;width:100%;height:100%}
 .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr)}
@@ -65,7 +65,7 @@ button,a{font:inherit;color:inherit}button{border:0;cursor:pointer}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;gap:10px;padding:12px 0}
 .found{width:180px;height:180px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:104px;line-height:1;animation:in .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes in{from{transform:scale(.2) rotate(-20deg)}}
-.duo{display:flex;align-items:flex-end;justify-content:center;gap:4px}.duo .p{width:110px}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:4px}.duo .p{width:104px;flex:0 1 auto}.duo .found{width:150px;height:150px;font-size:84px;flex:none}
 .mid h2{font:36px/1.1 var(--big);margin:4px 0;color:var(--sun)}.mid p{margin:0}.msg{min-height:28px}
 .word{background:#fff;color:var(--deep);border-radius:16px;font:700 38px var(--en);padding:4px 22px;display:flex;gap:12px;align-items:center}.word svg{width:32px}
 .slots{display:flex;gap:5px;justify-content:center;font:700 32px var(--en)}.slots i{font-style:normal;min-width:28px;min-height:50px;border-bottom:4px solid #fff}.slots i.bl{color:var(--sun);border-color:var(--sun)}
@@ -281,32 +281,42 @@ const RANKS=[[0,'새싹 도전자'],[60,'꼬마 퀴즈왕'],[160,'씩씩 퀴즈�
 
 /* 등장인물: 모두 새로 그린 캐릭터 */
 const FAM={
- uncle:{n:'미국 이모부',skin:'#FFD9BD',top:'#3CCFA0'},
- sy:{n:'미국 승영 이모',skin:'#FFE0C8',top:'#8FD3FF',hair:'#4A3040'},
- ss:{n:'신선나라 이모',skin:'#FFE0C8',top:'#FF8FC0',hair:'#6B3F2E',say:'짜잔! 신선나라 이모 등장! 우리 수영이 보러 왔지!'},
- mom:{n:'엄마',skin:'#FFE0C8',top:'#FFD43B',hair:'#3B2A35',say:'엄마 왔다! 천천히 들어도 괜찮아.'},
- dad:{n:'아빠',skin:'#F7CFAF',top:'#6FA8FF',hair:'#2F2630',say:'아빠도 같이 할래! 이번 문제 재밌겠다.'},
- gma:{n:'할머니',skin:'#FFDCC4',top:'#C79BFF',hair:'#D9D5DE',say:'아이고 우리 강아지, 할머니가 응원하러 왔지!'},
- gpa:{n:'할아버지',skin:'#F7D2B4',top:'#B08968',hair:'#F2F2F5',say:'허허, 할아버지도 궁금하구나. 같이 맞혀 볼까?'}};
+ uncle:{n:'미국 이모부',skin:'#FFE3CF',top:'#7FE0C3',eye:'#2E9C8A',eye2:'#9DF2DC',shoe:'#8A6BD8'},
+ me:{n:'수영이',skin:'#FFE9DC',top:'#FF9EC9',hair:'#9A5B45',eye:'#C2417F',eye2:'#FFB0DA',lash:1,shoe:'#FFE27A'},
+ sy:{n:'미국 승영 이모',skin:'#FFE7D8',top:'#9BD8FF',hair:'#6A4A78',eye:'#3B7FD0',eye2:'#A8E4FF',lash:1},
+ ss:{n:'신선나라 이모',skin:'#FFE6D6',top:'#FFA9D0',hair:'#B8694F',eye:'#8A4FC8',eye2:'#DDB4FF',lash:1,say:'짜잔! 신선나라 이모 등장! 우리 수영이 보러 왔지!'},
+ mom:{n:'엄마',skin:'#FFE6D6',top:'#FFDF7A',hair:'#7A4A4A',eye:'#B8602E',eye2:'#FFC98F',lash:1,say:'엄마 왔다! 천천히 들어도 괜찮아.'},
+ dad:{n:'아빠',skin:'#FFE6D6',top:'#8FBBFF',hair:'#5A4A6A',eye:'#3C62C4',eye2:'#A9CBFF',say:'아빠도 같이 할래! 이번 문제 재밌겠다.'},
+ gma:{n:'할머니',skin:'#FFE6D6',top:'#D3B4FF',hair:'#E6DDF5',eye:'#7A52B8',eye2:'#D9BCFF',lash:1,say:'아이고 우리 강아지, 할머니가 응원하러 왔지!'},
+ gpa:{n:'할아버지',skin:'#FFE6D6',top:'#F5B78A',hair:'#F7F5FF',eye:'#8A5A3C',eye2:'#F0C39A',say:'허허, 할아버지도 궁금하구나. 같이 맞혀 볼까?'}};
 const GUESTS=['ss','mom','gma','dad','gpa'];
-/* 표정: talk 말하기, happy 웃기, gasp 깜짝 */
-function man(k,mood='talk'){const F=FAM[k],O='#4a3040',s=`stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,H=F.hair;
- const eye={talk:'<circle cx="47" cy="58" r="4.4" fill="#33222c"/><circle cx="73" cy="58" r="4.4" fill="#33222c"/><circle cx="48.500" cy="56" r="1.500" fill="#fff"/><circle cx="74.500" cy="56" r="1.500" fill="#fff"/>',happy:`<path d="M41 60q6-9 12 0M67 60q6-9 12 0" fill="none" ${s}/>`,gasp:`<circle cx="47" cy="58" r="8" fill="#fff" ${s}/><circle cx="73" cy="58" r="8" fill="#fff" ${s}/><circle cx="47" cy="58" r="3.200" fill="#33222c"/><circle cx="73" cy="58" r="3.200" fill="#33222c"/>`}[mood];
- const mouth={talk:`<path d="M51 73q9 9 18 0" fill="none" ${s}/>`,happy:`<path d="M47 71h26q-2 16-13 16T47 71Z" fill="#B8394B" ${s}/><path d="M53 81q7-5 14 0-7 7-14 0" fill="#FF9BA8"/>`,gasp:`<ellipse cx="60" cy="79" rx="7" ry="9" fill="#B8394B" ${s}/>`}[mood];
- const by=mood==='gasp'?41:47,brow=`<path d="M40 ${by}q7-5 13-1M67 ${by-1}q6-4 13 1" fill="none" ${s}/>`;
- const cheek='<ellipse cx="38" cy="70" rx="6" ry="4" fill="#FF8F9F" opacity=".55"/><ellipse cx="82" cy="70" rx="6" ry="4" fill="#FF8F9F" opacity=".55"/>';
- let back='',front='',ex='';const gl=`<circle cx="47" cy="58" r="11" fill="none" ${s}/><circle cx="73" cy="58" r="11" fill="none" ${s}/><path d="M58 58h4" ${s}/>`;
- if(k==='sy'){back=`<path d="M25 88Q18 16 60 16T95 88Z" fill="${H}" ${s}/>`;front=`<path d="M27 52Q32 20 62 24 88 26 93 52 74 46 64 34 50 48 27 52Z" fill="${H}" ${s}/>`}
- if(k==='ss'){back=`<path d="M24 60Q8 80 22 98 14 112 34 114H86Q106 112 98 98 112 80 96 60 96 14 60 14T24 60Z" fill="${H}" ${s}/>`;front=`<path d="M27 54Q30 22 60 22T93 54Q84 38 60 34 38 38 27 54Z" fill="${H}" ${s}/><path d="M84 20l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFD43B" stroke="${O}" stroke-width="2"/>`}
- if(k==='mom'){back=`<circle cx="60" cy="15" r="14" fill="${H}" ${s}/><path d="M25 66Q20 18 60 18T95 66Z" fill="${H}" ${s}/>`;front=`<path d="M27 52Q34 22 78 26 90 32 93 52 84 40 76 36 54 48 27 52Z" fill="${H}" ${s}/>`;ex='<circle cx="25" cy="74" r="3.500" fill="#FFD43B"/><circle cx="95" cy="74" r="3.500" fill="#FFD43B"/>'}
- if(k==='dad'){front=`<path d="M26 52Q20 18 58 18 98 14 94 52L87 40Q60 44 40 34L32 42Z" fill="${H}" ${s}/>`;ex=gl}
- if(k==='gma'){back=[[30,38],[42,24],[60,18],[78,24],[90,38],[25,54],[95,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${H}" ${s}/>`).join('');front=[[42,32],[54,28],[67,28],[79,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${H}"/>`).join('');ex=gl}
- if(k==='gpa'){front=`<path d="M26 56Q18 38 36 28 60 12 84 28 102 38 94 56L88 44Q80 32 60 33T32 44Z" fill="${H}" ${s}/>`;ex='<path d="M34 80q4 24 26 25 22-1 26-25-9 11-26 11T34 80Z" fill="#F2F2F5" stroke="#4a3040" stroke-width="2.500"/>'}
- if(k==='uncle'){back=`<path d="M27 50q-12 6-6 22M93 50q12 6 6 22" fill="none" stroke="#6B4A3A" stroke-width="9" stroke-linecap="round"/>`;ex='<path d="M42 33q7-9 18-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M84 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>'}
- const arms=mood==='happy'?`<path d="M34 108L14 90M86 108L106 90" stroke="${F.top}" stroke-width="13" stroke-linecap="round"/><circle cx="12" cy="88" r="7" fill="${F.skin}" ${s}/><circle cx="108" cy="88" r="7" fill="${F.skin}" ${s}/>`:mood==='gasp'?`<path d="M36 110L26 92M84 110L94 92" stroke="${F.top}" stroke-width="13" stroke-linecap="round"/><circle cx="29" cy="88" r="7" fill="${F.skin}" ${s}/><circle cx="91" cy="88" r="7" fill="${F.skin}" ${s}/>`:'';
- const legs=k==='uncle'?`<path d="M50 134v7M70 134v7" stroke="#2B2A6B" stroke-width="12"/><path d="M40 146h16v-6H46zM80 146H64v-6h10z" fill="#4a3040" ${s}/>`:'';
- const body=k==='uncle'?`<path d="M33 136Q30 98 60 98T87 136Z" fill="${F.top}" ${s}/><path d="M60 101L46 94v14zM60 101L74 94v14z" fill="#FFD43B" ${s}/>`:`<path d="M22 146Q20 98 60 98T98 146Z" fill="${F.top}" ${s}/>`;
- return `<svg class="man" viewBox="0 0 120 148" role="img" aria-label="${F.n}">${back}${legs}${body}<circle cx="26" cy="62" r="7" fill="${F.skin}" ${s}/><circle cx="94" cy="62" r="7" fill="${F.skin}" ${s}/><ellipse cx="60" cy="58" rx="35" ry="37" fill="${F.skin}" ${s}/>${front}${eye}${brow}${cheek}${mouth}${ex}${arms}</svg>`}
+/* 표정: talk 말하기, happy 웃기, gasp 깜짝. 큰 머리, 반짝이는 눈, 작은 몸의 새 그림체 */
+function man(k,mood='talk'){const F=FAM[k],O='#70425C',H=F.hair,id='m'+(uid++),s=`stroke="${O}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"`;
+ const eye=x=>`<ellipse cx="${x}" cy="64" rx="9.500" ry="${mood==='gasp'?13:11.5}" fill="url(#${id})" ${s}/><circle cx="${x-3}" cy="59" r="4" fill="#fff"/><circle cx="${x+3.5}" cy="69" r="2.200" fill="#fff"/><path d="M${x-4} 71q4 4 8 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".7"/>`;
+ const lash=F.lash?`<path d="M31 58l-5-3M33 53l-4-4M89 58l5-3M87 53l4-4" ${s}/>`:'';
+ const eyes=mood==='happy'?`<path d="M32 65q8-12 17 0M71 65q8-12 17 0" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`:eye(41)+eye(79)+lash;
+ const mouth={talk:`<path d="M54 77q3 4 6 0 3 4 6 0" fill="none" ${s}/>`,happy:`<path d="M50 74h20q-1 13-10 13T50 74Z" fill="#E0567A" ${s}/><path d="M55 83q5-4 10 0-5 5-10 0" fill="#FFB3C6"/>`,gasp:`<ellipse cx="60" cy="82" rx="4.500" ry="6" fill="#E0567A" ${s}/>`}[mood];
+ const by=mood==='gasp'?42:47,brow=`<path d="M36 ${by}q5-4 10-1M74 ${by-1}q5-3 10 1" fill="none" ${s}/>`;
+ const cheek='<ellipse cx="29" cy="77" rx="7" ry="4.500" fill="#FF8FB0" opacity=".65"/><ellipse cx="91" cy="77" rx="7" ry="4.500" fill="#FF8FB0" opacity=".65"/>';
+ const bow=(x,y,c,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M0 0Q-14-13-15 0T0 0Q14 13 15 0T0 0" fill="${c}" ${s}/><path d="M0 0L-14-8Q-17 0-14 8ZM0 0L14-8Q17 0 14 8Z" fill="${c}" ${s}/><circle r="4" fill="#fff" ${s}/></g>`;
+ const puff=(a,c)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${s}/>`).join('')+a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1.5}" fill="${c}"/>`).join('');
+ const star=(x,y,c)=>`<path transform="translate(${x} ${y})" d="M0-9l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L0 5l-5.600 3 1.200-6.200L-9-2.500l6.300-.8z" fill="${c}" ${s}/>`;
+ const glass=`<circle cx="41" cy="64" r="14" fill="#fff" fill-opacity=".18" ${s}/><circle cx="79" cy="64" r="14" fill="#fff" fill-opacity=".18" ${s}/><path d="M55 62q5-3 10 0" fill="none" ${s}/>`;
+ const up=mood!=='talk',ay=up?92:112;let back='',front='',ex='';
+ if(k==='sy'){back=`<path d="M17 92Q8 14 60 14T103 92Q92 98 84 88H36Q28 98 17 92Z" fill="${H}" ${s}/>`;front=`<path d="M19 58Q20 19 60 19T101 58Q91 52 84 39 76 47 62 47 52 47 46 40 36 54 19 58Z" fill="${H}" ${s}/><path d="M33 31q9-7 20-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>`;ex=star(91,38,'#FFE27A')}
+ if(k==='ss'){back=`<path d="M20 50Q2 70 12 88 2 104 20 112 30 118 38 108H82Q90 118 100 112 118 104 108 88 118 70 100 50Z" fill="${H}" ${s}/>`;front=`<path d="M18 60Q17 18 60 18T102 60Q92 54 82 38 66 50 50 44 38 40 36 46 30 57 18 60Z" fill="${H}" ${s}/><path d="M42 21l4-15 9 8 6-12 6 12 9-8 3 15q-19-6-37 0z" fill="#FFE27A" ${s}/><circle cx="61" cy="14" r="3" fill="#FF7FAE"/>`}
+ if(k==='mom'){back=puff([[60,13,14]],H)+`<path d="M18 74Q12 17 60 17T102 74Z" fill="${H}" ${s}/>`;front=`<path d="M19 60Q20 20 60 20T101 60Q94 40 72 33 52 54 19 60Z" fill="${H}" ${s}/><path d="M74 26q10 3 16 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/>`;ex=bow(60,24,'#FF9EC4',.7)}
+ if(k==='dad'){back='';front=`<path d="M18 58Q8 34 28 26 34 10 54 16 74 4 86 20 112 24 102 58 94 52 91 42 80 48 72 39 60 50 50 40 40 50 31 42 27 53 18 58Z" fill="${H}" ${s}/>`;ex=glass}
+ if(k==='gma'){back=puff([[20,56,13],[26,36,14],[44,22,15],[64,18,15],[84,26,15],[98,44,14],[101,62,12]],H);front=puff([[36,34,10],[52,30,11],[69,30,11],[85,36,10]],H);ex=glass+bow(92,28,'#C79BFF',.6)}
+ if(k==='gpa'){back=puff([[19,56,12],[24,40,12],[96,40,12],[101,56,12]],H);front=puff([[44,27,10],[60,23,12],[76,27,10]],H);ex=puff([[47,80,7],[73,80,7],[40,86,7],[80,86,7],[49,93,8],[71,93,8],[60,97,9]],H)+(mood==='happy'?`<path d="M52 82h16q-1 9-8 9T52 82Z" fill="#E0567A" ${s}/>`:`<ellipse cx="60" cy="84" rx="${mood==='gasp'?4:5}" ry="${mood==='gasp'?5:2.5}" fill="#E0567A" ${s}/>`)}
+ if(k==='me'){back=puff([[10,64,12],[8,80,12],[13,94,9],[110,64,12],[112,80,12],[107,94,9]],H)+`<path d="M18 74Q12 15 60 15T102 74Z" fill="${H}" ${s}/>`;front=`<path d="M19 60Q18 18 60 18T101 60Q94 54 90 42 82 50 74 41 66 51 58 42 50 51 43 42 36 52 30 44 27 56 19 60Z" fill="${H}" ${s}/><path d="M34 29q9-6 20-7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>`;ex=bow(17,50,'#FF6FA5',.85)+bow(103,50,'#FF6FA5',.85)+star(76,27,'#FFE27A')}
+ if(k==='uncle'){ex=`<path d="M34 38q6-10 17-13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="29" cy="47" r="3.500" fill="#fff"/><path d="M34 ${by+1}q6-6 13-1M73 ${by}q7-5 13 1" fill="none" stroke="#B9805A" stroke-width="5.500" stroke-linecap="round"/><path d="M96 ${ay}L104 ${ay-17}" stroke="${O}" stroke-width="6" stroke-linecap="round"/><g transform="translate(107 ${ay-23}) scale(1.35) translate(-107 ${23-ay})">${star(107,ay-23,'#FFD43B')}</g><circle cx="96" cy="${ay}" r="6" fill="${F.skin}" ${s}/>`;back=puff([[15,50,8],[13,61,8],[105,50,8],[107,61,8]],'#D9A679')}
+ const arm=x=>`<path d="M${60+x*17} 106L${60+x*33} ${ay+2}" stroke="${O}" stroke-width="13.500" stroke-linecap="round"/><path d="M${60+x*17} 106L${60+x*33} ${ay+2}" stroke="${F.top}" stroke-width="9" stroke-linecap="round"/><circle cx="${60+x*36}" cy="${ay}" r="6" fill="${F.skin}" ${s}/>`;
+ const skirt=['me','ss','mom','gma'].includes(k),body=skirt?`<path d="M45 92h30l15 38q-7 7-15 1-7 6-15 1-8 5-15-1-8 6-15-1Z" fill="${F.top}" ${s}/>`:`<path d="M43 92Q60 86 77 92L82 132H38Z" fill="${F.top}" ${s}/>`;
+ const chest=k==='uncle'?bow(60,103,'#FFD43B',.9)+'<circle cx="60" cy="118" r="2" fill="#fff"/><circle cx="60" cy="125" r="2" fill="#fff"/>':`<path d="M60 116q-9-7-5-11 3-2 5 2 2-4 5-2 4 4-5 11Z" fill="#fff" opacity=".9"/>`;
+ const feet=`<ellipse cx="50" cy="137" rx="9" ry="6" fill="${F.shoe||'#fff'}" ${s}/><ellipse cx="70" cy="137" rx="9" ry="6" fill="${F.shoe||'#fff'}" ${s}/>`;
+ const shape=`${back}${feet}${body}${chest}${arm(-1)}${arm(1)}<circle cx="18" cy="66" r="6.500" fill="${F.skin}" ${s}/><circle cx="102" cy="66" r="6.500" fill="${F.skin}" ${s}/><path d="M18 60Q18 21 60 21T102 60Q102 97 60 97T18 60Z" fill="${F.skin}" ${s}/>${cheek}${front}${eyes}${k==='uncle'?'':brow}${k==='gpa'?'':mouth}${ex}`;
+ return `<svg class="man" viewBox="0 0 120 146" role="img" aria-label="${F.n}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2038"/><stop offset=".45" stop-color="${F.eye}"/><stop offset="1" stop-color="${F.eye2}"/></linearGradient></defs>${k==='uncle'?`<g transform="translate(8.400 20) scale(.86)">${shape}</g>`:shape}</svg>`}
 
 /* 저장 */
 const KEY='kongdak-english-v1';let S={v:1,pts:0,days:{},w:{},cur:null,sound:true};
@@ -355,7 +365,7 @@ const rank=()=>RANKS.filter(r=>S.pts>=r[0]).pop()[1];
 
 function home(){enter();const n=nextDay(),w=n<0?3:Math.floor(n/5),open=n>=0&&isOpen(n),sk=streak();
  app.innerHTML=`<div class="hhead"><a href="../">수학 하러 가기</a><span class="rank">${rank()} 별 ${S.pts}개</span></div>
- <div class="show"><div class="beam"></div><h1>이모부의<br>스무고개 쇼</h1><div class="uncle">${man('uncle','happy')}</div><div class="box">${BOX}</div></div>
+ <div class="show"><div class="beam"></div><h1>이모부의<br>스무고개 쇼</h1><div class="uncle">${man('uncle','happy')}</div><div class="box">${BOX}</div><div class="uncle">${man('me','happy')}</div></div>
  ${open?`<button class="cta" id="go">${S.cur?.day===n?`${n+1}번째 쇼 이어서 하기`:`${n+1}번째 쇼 시작하기`}</button>`:''}
  <p class="under">${n<0?'숨은 그림 네 장을 모두 찾았어요!':open?'이모부의 영어 힌트를 듣고 상자 속 물건을 맞혀요. 하루 5분!':'오늘 쇼는 끝! 이모부가 내일 새 상자를 들고 와요.'}${sk>1?`<br>${sk}일 연속으로 하고 있어요!`:''}</p>
  <div class="path">${Array(20).fill(0).map((_,i)=>{const d=S.days[i]?.done;return `<button data-i="${i}" class="${d?'done':i===n&&open?'now':''}" aria-label="${i+1}번째 쇼${d?', 끝냄':i===n&&open?'':', 잠김'}">${i+1}</button>`}).join('')}</div>
@@ -367,7 +377,7 @@ function home(){enter();const n=nextDay(),w=n<0?3:Math.floor(n/5),open=n>=0&&isO
 let G=null; /* 다시 하기는 이어 하기로 저장하지 않습니다 */
 const guest=()=>GUESTS[G.day%5];
 function begin(day,re=false){if(re)G={day,k:0,pts:0,re:true,ids:choose(day)};else{if(S.cur?.day!==day){S.cur={day,k:0,pts:0,ids:choose(day)};save()}G=S.cur}
- const me=enter();snd('hint');app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p">${man('uncle','happy')}</div><div class="p">${man('sy','happy')}</div></div><h2 lang="en" style="font-family:var(--en)">Hello! Let's play!</h2><p>승영 이모: 이모부는 영어로만 힌트를 줘.<br>끝까지 듣고, 알 것 같으면 카드를 눌러!</p></div><button class="cta" id="nx">준비 됐어요!</button>`;quit();
+ const me=enter();snd('hint');app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p">${man('uncle','happy')}</div><div class="p">${man('me','happy')}</div><div class="p">${man('sy','happy')}</div></div><h2 lang="en" style="font-family:var(--en)">Hello! Let's play!</h2><p>승영 이모: 이모부는 영어로만 힌트를 줘.<br>끝까지 듣고, 알 것 같으면 카드를 눌러!</p></div><button class="cta" id="nx">준비 됐어요!</button>`;quit();
  $('#nx').onclick=()=>G.k<5?riddle():bonus();setTimeout(()=>me===run&&say("Hello! Let's play!"),300)}
 function choose(day){if(DAY[day])return shuf(DAY[day]);const wk=DAY.slice(Math.max(0,day-4),day).flat().filter(i=>i!=null),wq=weak().filter(i=>(day===19||wk.includes(i))&&avg(i)>1.5);return shuf([...new Set([...wq,...shuf(wk)])].slice(0,5))}
 const bar=()=>`<div class="pt"><button id="q">나가기</button><div class="prog" role="img" aria-label="5문제 중 ${G.k}문제 맞힘">${[0,1,2,3,4].map(i=>`<i class="${i<G.k?'on':''}"></i>`).join('')}</div></div>`;
@@ -391,7 +401,7 @@ function riddle(){const me=enter(),id=G.ids[G.k],A=W[id],wk=Math.floor(G.day/5),
  if(gs){lock(true);tk('',`${FAM[gs].say} 이번엔 별 2개 더!`);setTimeout(()=>me===run&&open(),3200)}else open()}
 
 function solved(A,h,wrong,gs){const me=enter(),p=(5-h)+(wrong?0:2)+(gs?2:0),r=S.w[A.w]||(S.w[A.w]={n:0,h:0,x:0});r.n++;r.h+=h;r.x+=wrong;G.pts+=p;S.pts+=p;G.k++;save();snd('ok');party(24);
- const spell=G.day>=10;app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p jump">${man(gs||'uncle','happy')}</div><div class="found">${A.e}</div></div><h2 lang="en" style="font-family:var(--en)">${pick(['Bravo!','You got it!','Great job!'])}</h2><p>${A.ko}</p>${spell?'<div class="slots" lang="en"></div><p id="sm">빈칸에 들어갈 글자를 차례로 눌러요.</p><div class="lets"></div>':`<button class="word" lang="en">${A.w} ${SPK}</button><p>소리를 듣고 따라 말해 봐요.</p>`}<p>별 ${p}개를 받았어요!${wrong?'':' 신중하게 골라서 2개 더!'}</p></div><button class="cta" id="nx" ${spell?'disabled':''}>${G.k<5?'다음 상자':'보너스 놀이 하기'}</button>`;
+ const spell=G.day>=10;app.innerHTML=bar()+`<div class="mid"><div class="duo"><div class="p jump">${man(gs||'uncle','happy')}</div><div class="found">${A.e}</div><div class="p jump">${man('me','happy')}</div></div><h2 lang="en" style="font-family:var(--en)">${pick(['Bravo!','You got it!','Great job!'])}</h2><p>${A.ko}</p>${spell?'<div class="slots" lang="en"></div><p id="sm">빈칸에 들어갈 글자를 차례로 눌러요.</p><div class="lets"></div>':`<button class="word" lang="en">${A.w} ${SPK}</button><p>소리를 듣고 따라 말해 봐요.</p>`}<p>별 ${p}개를 받았어요!${wrong?'':' 신중하게 골라서 2개 더!'}</p></div><button class="cta" id="nx" ${spell?'disabled':''}>${G.k<5?'다음 상자':'보너스 놀이 하기'}</button>`;
  quit();$('#nx').onclick=()=>G.k<5?riddle():bonus();setTimeout(()=>me===run&&say(A.w,.7),500);
  if(!spell){$('.word').onclick=()=>again(A.w,.6);return}
  const L=[...A.w],bl=(L.length<=4?L.map((_,i)=>i):shuf(L.map((_,i)=>i)).slice(0,3)).sort((a,b)=>a-b);let c=0;
@@ -415,7 +425,7 @@ function listen(){const me=enter(),T=W[pick(G.ids)];app.innerHTML=bar()+`<div cl
   $('.mid').innerHTML=`<h2>${good===3?'귀가 정말 밝은걸!':'끝까지 잘 들었어!'}</h2><p>${T.w} 소리를 3번 중 ${good}번 찾았어요.</p>`;await sleep(1800);if(me===run)finish()}}
 
 function finish(){enter();const w=Math.floor(G.day/5),re=G.re,p=G.pts,day=G.day,g=guest();if(!re){S.days[day]={done:today(),pts:p};S.cur=null;save()}snd('fan');party(80);const full=!re&&day%5===4;
- app.innerHTML=`<div class="mid"><div class="duo"><div class="p" style="width:84px">${man('uncle','happy')}</div><div class="p" style="width:84px">${man(g,'happy')}</div><div class="p" style="width:84px">${man('sy','happy')}</div></div><h2>${full?`${PLACES[w]} 그림 완성!`:'오늘의 쇼 성공!'}</h2><p>별 ${p}개를 모았어요. ${re?'':`${FAM[g].n} 응원 도장도 받았어요!`}</p>${re?'':picture(w,5)}<p>${G.ids.map(i=>W[i].e).join(' ')}</p></div><button class="cta" id="nx">무대로 돌아가기</button>`;$('#nx').onclick=home}
+ app.innerHTML=`<div class="mid"><div class="duo"><div class="p" style="width:84px">${man('uncle','happy')}</div><div class="p" style="width:84px">${man('me','happy')}</div><div class="p" style="width:84px">${man(g,'happy')}</div><div class="p" style="width:84px">${man('sy','happy')}</div></div><h2>${full?`${PLACES[w]} 그림 완성!`:'오늘의 쇼 성공!'}</h2><p>별 ${p}개를 모았어요. ${re?'':`${FAM[g].n} 응원 도장도 받았어요!`}</p>${re?'':picture(w,5)}<p>${G.ids.map(i=>W[i].e).join(' ')}</p></div><button class="cta" id="nx">무대로 돌아가기</button>`;$('#nx').onclick=home}
 
 function notebook(){enter();const k=known(),t=k.reduce((a,i)=>{const r=S.w[W[i].w];return[a[0]+r.n,a[1]+r.h]},[0,0]),bad=weak().filter(i=>avg(i)>=3).slice(0,5),ds=Object.keys(S.days);
  app.innerHTML=`<button class="plain" id="b" style="align-self:flex-start;padding-left:0">돌아가기</button><h2 class="sec">가족 응원 도장</h2><div class="fam">${GUESTS.map((g,j)=>{const c=ds.filter(d=>d%5===j).length;return `<div class="${c?'':'no'}"><div class="p">${man(g,'happy')}</div>${FAM[g].n}<br>${c}개</div>`}).join('')}</div>
