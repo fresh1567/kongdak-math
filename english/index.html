@@ -80,6 +80,7 @@ h2.sec{color:#fff;font:28px var(--big);margin:12px 0 6px}
 <script>window.KSYNC_APP='en'</script>
 <script src="../firebase-config.js"></script>
 <script src="../sync.js?v=2"></script>
+<script src="../gift.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -400,7 +401,9 @@ const GUESTS=['ss','mom','gma','dad','gpa'];
 let G=null;
 
 const SPOT=[[2,40],[84,40],[2,60],[84,60],[14,24],[72,24],[34,12],[54,12]];
-function home(){enter();G=null;const n=nextDay(),dn=doneN(),w=n<0?3:Math.floor(n/5),open=n>=0&&isOpen(n),sk=streak(),l=level(),k=known().slice(-8);
+function santa(at){if(at!==run||!window.santaDue||!santaDue(S))return;
+ showGift({kind:'santaEn',sound:S.sound,still:()=>at===run,quiet:q=>{if(q)hush()},party:n=>{snd('fan');party(n*40)},open:()=>santaSeen(S,save),close:home})}
+function home(){const at=enter();setTimeout(()=>santa(at),700);G=null;const n=nextDay(),dn=doneN(),w=n<0?3:Math.floor(n/5),open=n>=0&&isOpen(n),sk=streak(),l=level(),k=known().slice(-8);
  app.innerHTML=`<div class="hhead"><a href="../">수학 하러 가기</a><span class="rank">별 ${S.pts}개</span></div><h1 class="ttl">영어 구조대</h1>
  <div class="isle">${scene(w).replace('<svg','<svg preserveAspectRatio="xMidYMax slice"')}${k.map((i,j)=>`<button class="pal" data-i="${i}" style="left:${SPOT[j][0]}%;top:${SPOT[j][1]}%;--d:${-j*.37}s" aria-label="${W[i].ko}">${W[i].e}</button>`).join('')}<button class="mong" id="pt" aria-label="${GROW[l]}">${pet()}</button></div>
  <p class="under" id="um" lang="ko">${k.length?'친구들을 톡 누르면 이름을 말해요.':(l?'몽글이':'몽글이 알')+' 재채기에 친구들이 날아가 버렸어!'}</p>

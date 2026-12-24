@@ -360,7 +360,7 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <canvas id="fx"></canvas>
 <script src="firebase-config.js"></script>
 <script src="sync.js?v=2"></script>
-<script src="gift.js?v=2"></script>
+<script src="gift.js?v=3"></script>
 <script>
 {
 /* ============ helpers ============ */
@@ -759,9 +759,10 @@ function setTabs(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.da
 const giftTest=(/^\?gift(?:=(a|b))?$/.exec(location.search)||[]);let testSeen=!giftTest.length;
 function planGifts(){if(S.surp)return;const r=DAYS.map((_,i)=>i).filter(i=>!S.days[i]?.done),k=(S.gift?['a','b']:['a','b','gift']).slice(-Math.max(1,r.length)),n=k.length;
  S.surp=r.length?k.map((x,i)=>({k:x,d:pick(r.slice(Math.floor(i*r.length/n),Math.floor((i+1)*r.length/n)))})):S.gift?[]:[{k:'gift',d:0}];save()}
-async function popGift(kind,still,close,e){if(!window.showGift)return false;
- return showGift({kind,sound:S.set.sound,still,quiet:q=>q?MUS.stop():MUS.start(),party:n=>{snd('fan');confetti();fireworks(n*5);balloons(10)},open:()=>{if(!e)return;S.surp=S.surp.filter(x=>x!==e);if(e.k==='gift')S.gift=S.gift||today();else S.coins+=50;save()},close})}
+async function popGift(kind,still,close,e,seen){if(!window.showGift)return false;
+ return showGift({kind,sound:S.set.sound,still,quiet:q=>q?MUS.stop():MUS.start(),party:n=>{snd('fan');confetti();fireworks(n*5);balloons(10)},open:()=>{if(seen)seen();if(!e)return;S.surp=S.surp.filter(x=>x!==e);if(e.k==='gift')S.gift=S.gift||today();else S.coins+=50;save()},close})}
 function homeGift(){const free=()=>view==='home'&&!ov.classList.contains('show')&&!$('#pro');
+ if(S.partner!==null&&window.santaDue&&santaDue(S))return popGift('santa',free,()=>go('home'),null,()=>santaSeen(S,save));
  if(!testSeen){testSeen=true;return popGift(giftTest[1]||'gift',free,()=>go('home'))}
  if(giftTest.length||S.partner===null)return;planGifts();const e=S.surp.find(x=>S.days[x.d]?.done);if(e)popGift(e.k,free,()=>go('home'),e)}
 function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs();MUS.set(v==='claw'?'claw':'home');if(v==='home')setTimeout(homeGift,700)}
