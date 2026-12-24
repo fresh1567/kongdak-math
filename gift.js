@@ -29,6 +29,7 @@ const CSS=`#gift{position:fixed;inset:0;z-index:950;overflow:hidden;display:flex
 #gift .mo{opacity:0}#gift.talk .mo{animation:gfm .26s steps(1) infinite}#gift.talk .mc{animation:gfm .26s steps(1) infinite reverse}
 #gift .bub{background:#fff;border-radius:26px;padding:14px 20px;margin:4px 0 12px;width:100%;max-width:360px;min-height:98px;display:grid;place-items:center;font:clamp(24px,7vw,29px)/1.35 'Jua',sans-serif;box-shadow:0 6px 0 rgba(120,30,90,.18)}#gift .bub span{animation:gfp .45s cubic-bezier(.2,1.5,.4,1)}
 #gift .cp,.giftcp{border:3px dashed #E0568A;border-radius:20px;background:#FFF9DD;color:#4A2E3D;padding:12px 16px;width:100%;max-width:360px;font:20px/1.4 'Jua',sans-serif;text-align:center}#gift .cp b,.giftcp b{display:block;font-weight:400;font-size:27px;color:#C2255C}
+#gift .bt{visibility:hidden}#gift.heard .bt{visibility:visible;animation:gfp .6s cubic-bezier(.2,1.7,.4,1)}
 #gift .cp{visibility:hidden}#gift.done .cp{visibility:visible;animation:gfp .7s cubic-bezier(.2,1.7,.4,1)}
 #gift .bt{display:flex;gap:10px;margin-top:14px;width:100%;max-width:360px}#gift .bt button{flex:1;border:0;border-radius:18px;min-height:56px;font:21px 'Jua',sans-serif;background:#C2255C;color:#fff;box-shadow:0 5px 0 #8E1743}#gift .bt .re{flex:.7;background:#fff;color:#4A2E3D;box-shadow:0 5px 0 rgba(120,30,90,.2)}#gift button:focus-visible{outline:4px solid #4A2E3D;outline-offset:3px}
 body.gifting{overflow:hidden}body.gifting #fx,body.gifting #cf{z-index:960}
@@ -51,8 +52,9 @@ window.showGift=async o=>{
  const play=force=>{const me=++run,b=g.querySelector('.bub');let k=-1,t0=performance.now(),real=false;g.classList.remove('done');g.classList.add('talk');cancelAnimationFrame(raf);
   if(url&&(o.sound||force)){o.quiet(true);au.currentTime=0;au.play().then(()=>{real=true},()=>{})}
   const step=()=>{if(me!==run)return;const t=real?(au.ended?END:au.currentTime):(performance.now()-t0)/1000;let n=0;LINES.forEach((l,i)=>{if(t>=l[1])n=i});if(n!==k){k=n;b.innerHTML='<span>'+LINES[k][0]+'</span>'}
-   if(t>=END){g.classList.remove('talk');g.classList.add('done');o.quiet(false);o.party(2);return}raf=requestAnimationFrame(step)};step()};
+   /* 버튼은 말이 끝나야 나옵니다. 소리가 중간에 멈춰도 갇히지 않게 시간이 지나면 끝냅니다 */
+   if(t>=END||performance.now()-t0>END*1000+4000){g.classList.remove('talk');g.classList.add('done');if(!g.classList.contains('heard')){g.classList.add('heard');g.querySelector('.ok').focus({preventScroll:true})}o.quiet(false);o.party(2);return}raf=requestAnimationFrame(step)};step()};
  const open=()=>{o.open();g.innerHTML=bg+(th?SANTA:AUNT)+'<div class="bub" aria-live="polite"></div><div class="cp">'+cp+'</div><div class="bt"><button class="re">다시 듣기</button><button class="ok">'+ok+'</button></div>';o.party(1);play(false);
-  g.querySelector('.re').onclick=()=>play(true);g.querySelector('.ok').onclick=()=>{run++;cancelAnimationFrame(raf);au.pause();o.quiet(false);g.remove();document.body.classList.remove('gifting');if(url)URL.revokeObjectURL(url);o.close&&o.close()};g.querySelector('.ok').focus({preventScroll:true})};
+  g.querySelector('.re').onclick=()=>play(true);g.querySelector('.ok').onclick=()=>{run++;cancelAnimationFrame(raf);au.pause();o.quiet(false);g.remove();document.body.classList.remove('gifting');if(url)URL.revokeObjectURL(url);o.close&&o.close()}};
  const bx=g.querySelector('.bx');bx.onclick=open;bx.focus({preventScroll:true});return true};
 })();
