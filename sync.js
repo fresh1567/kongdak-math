@@ -3,20 +3,20 @@
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
-  const BASE = 'kongdak-math-v1';
+  const EN = window.KSYNC_APP === 'en', BASE = EN ? 'kongdak-english-v1' : 'kongdak-math-v1', DEV = EN ? 'kongdak-device-en' : 'kongdak-device';
   const m = /[#&]s=([a-z0-9]{20,40})/.exec(location.hash);
   const id = m ? m[1] : get('kongdak-learner');
   // 이 기기에 있던 기록은 처음 연 학습자 주소가 이어받고, 다른 학습자는 따로 보관합니다.
   if (m) { if (!get('kongdak-owner')) put('kongdak-owner', id); put('kongdak-learner', id) }
   const key = !id || id === get('kongdak-owner') ? BASE : BASE + ':' + id;
-  window.KSYNC = { id, key, push() {} };
+  window.KSYNC = { id, key, app: EN ? 'en' : 'math', push() {} };
   if (!id) return;
   // 홈 화면에 추가해도 학습자 주소가 그대로 남도록 합니다.
   const man = document.querySelector('link[rel=manifest]'); if (man) man.remove();
   if (!m) history.replaceState(null, '', location.pathname + location.search + '#s=' + id);
   const F = window.KONGDAK_FB || {};
   if (!F.projectId) return;
-  let dev = get('kongdak-device'); if (!dev) { dev = hex(8); put('kongdak-device', dev) }
+  let dev = get(DEV); if (!dev) { dev = hex(8); put(DEV, dev) }
   const root = `projects/${F.projectId}/databases/(default)/documents`;
   const url = `https://firestore.googleapis.com/v1/${root}:commit?key=${encodeURIComponent(F.apiKey)}`;
   let next = null, sent = get(key + ':sent'), timer = 0, busy = false;
@@ -35,8 +35,8 @@
   };
   KSYNC.push = S => {
     const days = {}; for (const k in S.days) if (S.days[k].done) days[k] = S.days[k].done;
-    next = JSON.stringify({ v: 1, log: S.log, unit: S.unit, done: days });
-    if (next === '{"v":1,"log":{},"unit":{},"done":{}}') return;
+    if (!Object.keys(EN ? S.w : S.log).length) return;
+    next = JSON.stringify(EN ? { v: 1, k: 'en', log: S.log || {}, w: S.w, done: days, lv: S.lv } : { v: 1, log: S.log, unit: S.unit, done: days });
     if (document.hidden) send(); else if (!timer && next !== sent) timer = setTimeout(send, 4000);
   };
   addEventListener('online', send);

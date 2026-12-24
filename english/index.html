@@ -77,6 +77,9 @@ h2.sec{color:#fff;font:28px var(--big);margin:12px 0 6px}
 </style>
 </head>
 <body><main id="app"></main><div id="cf" aria-hidden="true"></div>
+<script>window.KSYNC_APP='en'</script>
+<script src="../firebase-config.js"></script>
+<script src="../sync.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app');
@@ -325,9 +328,12 @@ function man(k,mood='talk'){const F=FAM[k],O='#70425C',H=F.hair,id='m'+(uid++),s
  return `<svg class="man" viewBox="0 0 120 146" role="img" aria-label="${F.n}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2038"/><stop offset=".45" stop-color="${F.eye}"/><stop offset="1" stop-color="${F.eye2}"/></linearGradient></defs>${shape}</svg>`}
 
 /* 저장 */
-const KEY='kongdak-english-v1';let S={v:1,pts:0,days:{},w:{},cur:null,sound:true,lv:2,ok:0};
+const KEY=window.KSYNC&&KSYNC.app==='en'?KSYNC.key:'kongdak-english-v1';let S={v:1,pts:0,days:{},w:{},cur:null,sound:true,lv:2,ok:0};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===1)S={...S,...r};if(S.cur&&S.cur.g!==2)S.cur=null}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()};
+const sync=()=>{if(window.KSYNC&&KSYNC.app==='en')KSYNC.push(S)};
+/* 날짜별 기록: n 단어, f 한 번에 맞힌 단어, s 문장, sf 한 번에 연 문장 */
+const tally=(a,b,ok)=>{const L=S.log||(S.log={}),t=ymd(new Date()),r=L[t]||(L[t]={n:0,f:0,s:0,sf:0});r[a]++;if(ok)r[b]++};
 const streak=()=>{const set=new Set(Object.values(S.days).map(d=>d.done)),d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n};
 
 /* 소리 */
@@ -433,7 +439,7 @@ function board(bg,n,inner,foot=''){const me=enter(bg);app.innerHTML=`<div class=
 const face=(m,c)=>{const u=$('#un');u.innerHTML=man('sy',m);u.classList.remove('gasp','jump');void u.offsetWidth;u.classList.add(c)};
 const toast=(t,s='')=>{const e=$('#to');e.innerHTML=t+(s?`<small lang="ko">${s}</small>`:'');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const show=(en,ko='')=>{$('#ct').innerHTML=(en?`<b lang="en">${en}</b>`:'')+ko};
-function got(i,wrong,k){const r=S.w[W[i].w]||(S.w[W[i].w]={n:0,h:0,x:0});r.n++;r.h++;r.x+=wrong;G.miss=(G.miss||0)+wrong;const p=wrong?1:2;G.pts+=p;S.pts+=p;save();app.querySelectorAll('.prog i')[k]?.classList.add('on');snd('ok');party(14);face('happy','jump');toast(W[i].w,W[i].ko+(wrong?'':' 한 번에 성공!'))}
+function got(i,wrong,k){const r=S.w[W[i].w]||(S.w[W[i].w]={n:0,h:0,x:0});r.n++;r.h++;r.x+=wrong;tally('n','f',!wrong);G.miss=(G.miss||0)+wrong;const p=wrong?1:2;G.pts+=p;S.pts+=p;save();app.querySelectorAll('.prog i')[k]?.classList.add('on');snd('ok');party(14);face('happy','jump');toast(W[i].w,W[i].ko+(wrong?'':' 한 번에 성공!'))}
 /* 부르기: 1단계 소리와 글자, 2단계 소리만, 3단계 글자만, 4단계 설명 문장. 틀리면 도움을 더 줍니다 */
 let calls=0;
 async function callName(i,wrong,gap=''){const me=run,c=++calls,L=lv(),A=W[i],live=()=>me===run&&c===calls&&$('#ct');
@@ -503,7 +509,7 @@ function gate(){let fails=0;ask();
   app.innerHTML=`<div class="pt"><button id="q">나가기</button></div><button class="call sen" id="cl"><span class="u" id="un">${man('sy')}</span><span class="ct" id="ct"></span>${SPK}</button><p class="gm2" id="gs" aria-live="polite">${fails?'새 문장이야. 천천히 끝까지 들어 봐!':'🔒 문장 관문! 문장에 딱 맞는 그림을 골라야 열려.'}</p><div class="gate wait" id="gt">${shuf([0,1,2,3]).map(i=>`<button data-o="${i}" aria-label="그림 고르기">${op[i]}</button>`).join('')}</div>`;
   $('#q').onclick=home;show(en);let free=false;const B=[...app.querySelectorAll('[data-o]')];$('#cl').onclick=()=>{if(free)again(en,.6)};
   B.forEach(b=>b.onclick=async()=>{if(!free)return;free=false;const ok=b.dataset.o==='0';B.forEach(x=>x.classList.add(x.dataset.o==='0'?'yes':'nah'));show(en,ko);
-   if(ok){const p=fails?1:2;G.pts+=p;S.pts+=p;G.gp++;save();snd('fan');party(40);face('happy','jump');$('#gs').textContent=fails?'🔓 열렸다! 포기하지 않아서 해냈어!':'🔓 한 번에 열었어! 최고!';await say(en);await sleep(900);if(me===run)step();return}
+   if(ok){const p=fails?1:2;G.pts+=p;S.pts+=p;G.gp++;tally('s','sf',!fails);save();snd('fan');party(40);face('happy','jump');$('#gs').textContent=fails?'🔓 열렸다! 포기하지 않아서 해냈어!':'🔓 한 번에 열었어! 최고!';await say(en);await sleep(900);if(me===run)step();return}
    fails++;G.miss=(G.miss||0)+1;save();snd('no');face('gasp','gasp');$('#gs').textContent='아깝다! 초록 테두리가 맞는 그림이야. 문장을 다시 들어 보자.';await say(en,.6);if(me!==run)return;await sleep(500);if(me!==run)return;const n=document.createElement('button');n.className='cta alt';n.id='nx';n.textContent='새 문제로 다시 도전!';n.onclick=ask;app.appendChild(n);n.scrollIntoView({block:'nearest'})});
   await sleep(350);if(me!==run)return;await say(en,fails?.6:.8);if(me!==run)return;free=true;$('#gt').classList.remove('wait')}}
 
@@ -535,7 +541,7 @@ function notebook(){enter();const k=known(),bad=weak().filter(i=>miss(i)>=1).sli
  <label class="sw">효과음<input type="checkbox" id="so" ${S.sound?'checked':''}></label>`;
  $('#b').onclick=home;app.querySelectorAll('.lvs button').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.l;S.ok=0;if(S.cur)S.cur.lv=S.lv;save();snd('tap');app.querySelectorAll('.lvs button').forEach(x=>x.classList.toggle('sel',x===b))});$('#so').onchange=e=>{S.sound=e.target.checked;save()};app.querySelectorAll('.wl button').forEach(b=>b.onclick=()=>again(W[b.dataset.i].w,.65));
  app.querySelectorAll('.gifts button').forEach(e=>e.onclick=()=>{S.hat=S.hat===e.textContent?'':e.textContent;save();snd('tap');$('#pb').innerHTML=pet();app.querySelectorAll('.gifts button').forEach(z=>z.classList.toggle('sel',z.textContent===S.hat))})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();sync()}});sync();
 /* 새 버전이 올라오면 첫 화면에 있을 때만 저절로 새로 엽니다. */
 if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if($('#go'))location.reload()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});

@@ -22,3 +22,20 @@ export function merge(list) {
   }
   return { log, unit, done };
 }
+
+/* 영어 구조대 기록 합치기 */
+export function mergeEn(list) {
+  const log = {}, w = {}, done = {}; let lv = 0;
+  const num = v => Number.isFinite(v) && v > 0 ? Math.min(v, 1e6) : 0, isDay = k => /^\d{4}-\d\d-\d\d$/.test(k);
+  for (const o of list) {
+    if (!o || typeof o !== 'object') continue;
+    for (const [k, L] of Object.entries(o.log || {})) if (isDay(k) && L) {
+      const x = log[k] || (log[k] = { n: 0, first: 0, s: 0, sf: 0 });
+      x.n += num(L.n); x.first += num(L.f); x.s += num(L.s); x.sf += num(L.sf);
+    }
+    for (const [k, r] of Object.entries(o.w || {})) if (r) { const x = w[k] || (w[k] = { n: 0, x: 0 }); x.n += num(r.n); x.x += num(r.x) }
+    for (const [k, d] of Object.entries(o.done || {})) if (/^\d{1,2}$/.test(k) && isDay(d) && (!done[k] || d < done[k])) done[k] = d;
+    lv = Math.max(lv, num(o.lv));
+  }
+  return { log, w, done, lv };
+}
