@@ -1,9 +1,9 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둡니다.
 // 앱 파일을 바꿀 때마다 VERSION 숫자를 올려 주세요.
-const VERSION = 'kongdak-v15';
+const VERSION = 'kongdak-v16';
 // 영어 음성은 앱을 새로 올려도 지우지 않습니다. 음성을 다시 녹음하면 숫자를 올려 주세요.
 const VOICE = 'kongdak-voice-1';
-const SHELL = ['./', './index.html', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './firebase-config.js', './sync.js', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !isFont) return;
+  // 관리자 화면은 저장본을 만들지 않습니다.
+  if (url.pathname.includes('/admin/')) return;
   // 페이지는 새 버전을 먼저 시도하고, 인터넷이 없으면 저장본을 씁니다.
   if (req.mode === 'navigate') {
     const page = url.pathname.includes('/english') ? './english/index.html' : './index.html';

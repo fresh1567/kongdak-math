@@ -358,6 +358,8 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <div class="sheet" id="sheet" aria-live="polite"><div></div></div>
 <div id="toast" role="status"></div>
 <canvas id="fx"></canvas>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 <script>
 {
 /* ============ helpers ============ */
@@ -380,11 +382,11 @@ const eo=k=>1-(1-k)**3;
 const eio=k=>k<.5?4*k*k*k:1-((-2*k+2)**3)/2;
 
 /* ============ state ============ */
-const KEY='kongdak-math-v1';
+const KEY=window.KSYNC?KSYNC.key:'kongdak-math-v1';
 const blank=()=>({v:1,xp:0,coins:0,tickets:0,partner:null,dolls:{},acc:{owned:[],head:null,face:null},days:{},unit:{},log:{},best:0,total:0,retry:0,breaks:0,perfect:0,pulls:0,sinceNew:0,pend:[],basket:[],missions:0,bShown:0,badges:[],set:{ahead:false,sound:true},tipHidden:false});
 let S;
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.KSYNC&&KSYNC.push(S)};
 S.pend=S.pend||[];S.basket=S.basket||[];S.missions=S.missions||0;S.bShown=S.bShown||0;
 if(S.tickets>0){for(let i=0;i<S.tickets;i++)S.pend.push({s:0});S.tickets=0}
 if(!S.basket.length)for(const k of Object.keys(S.dolls))S.basket.push({i:+k,s:0});
@@ -928,6 +930,7 @@ function installCard(){return `<div class="card"><h3>아이 폰 홈 화면에 �
 /* boot */
 document.fonts&&document.fonts.ready.then(()=>{if(view==='home')V.home()});
 addEventListener('pagehide',save);
+if(window.KSYNC)KSYNC.push(S);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
