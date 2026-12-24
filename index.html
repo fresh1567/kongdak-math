@@ -360,6 +360,7 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <canvas id="fx"></canvas>
 <script src="firebase-config.js"></script>
 <script src="sync.js?v=2"></script>
+<script src="gift.js"></script>
 <script>
 {
 /* ============ helpers ============ */
@@ -752,7 +753,11 @@ function flushQueue(done){const e=queue.shift();if(!e){done&&done();return}if(e.
 const app=$('#app');let view='home';
 function topbar(){const L=level(),a=xpFor(L),b=xpFor(L+1);return `<div class="top"><div class="lv"><b>Lv.${L}</b><div class="xpbar" title="다음 레벨까지"><span style="width:${Math.round((S.xp-a)/(b-a)*100)}%"></span></div></div><span class="pill coin"><i>C</i>${S.coins}</span><span class="pill tick"><i>인형</i>${S.basket.length}</span><button class="mus ${MUS.on()?'':'off'}" aria-label="배경음악 켜고 끄기" aria-pressed="${MUS.on()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/><path class="sl" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>`}
 function setTabs(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#tb').textContent=S.pend.length||'';$('#tb').style.display=S.pend.length?'':'none'}
-function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs();MUS.set(v==='claw'?'claw':'home')}
+/* 깜짝 선물: 하루 미션을 GIFT_DAYS일 끝내면 홈에서 한 번 나옵니다. 주소 끝에 ?gift 를 붙이면 미리 볼 수 있어요. */
+const GIFT_DAYS=10,giftTest=location.search==='?gift';let giftSeen=false;
+function gift(again){if(!window.showGift||(!again&&(giftSeen||(!giftTest&&(S.gift||doneDays()<GIFT_DAYS)))))return;
+ showGift({sound:S.set.sound,still:()=>view===(again?'me':'home')&&!ov.classList.contains('show')&&!$('#pro'),quiet:q=>q?MUS.stop():MUS.start(),party:n=>{snd('fan');confetti();fireworks(n*5);balloons(10)},open:()=>{giftSeen=true;if(!giftTest&&!S.gift){S.gift=today();save()}},close:()=>go(view)})}
+function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs();MUS.set(v==='claw'?'claw':'home');if(v==='home')setTimeout(()=>gift(),700)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 const V={};
@@ -894,10 +899,10 @@ const dayData=()=>Object.keys(S.log).sort().map(k=>{const L=S.log[k],d=parseD(k)
 V.me=()=>{const L=level(),tot=Object.values(S.log).reduce((a,l)=>a+l.n,0),fst=Object.values(S.log).reduce((a,l)=>a+l.first,0);
  app.innerHTML=topbar()+`<h1 style="font-size:44px;margin:6px 0 10px">${rb('내 기록')}</h1><div class="hero" style="text-align:center"><div style="width:130px;margin:auto">${pDoll()}</div><h2 style="font-size:28px">레벨 ${L}</h2><p style="margin:2px 0 8px">다음 레벨까지 ${xpFor(L+1)-S.xp} XP</p><div class="xpbar" style="width:100%;height:16px"><span style="width:${Math.round((S.xp-xpFor(L))/(xpFor(L+1)-xpFor(L))*100)}%"></span></div></div>
  <div class="kpis"><div><b>${doneDays()}</b><span>끝낸 날 / 20</span></div><div><b>${starsTotal()}</b><span>모은 별</span></div><div><b>${streak()}</b><span>연속 공부일</span></div><div><b>${tot}</b><span>푼 문제</span></div><div><b>${tot?Math.round(fst/tot*100):0}%</b><span>첫 번에 정답</span></div><div><b>${S.best}</b><span>최고 콤보</span></div></div>
- <div class="card"><h3>날마다 정답률</h3><svg class="chart" id="ch"></svg></div>
+ ${S.gift?'<button class="giftcp" id="gcp" style="display:block;max-width:none;margin:0 0 14px">선물 약속 쿠폰<b>갖고 싶은 선물 1개</b>눌러서 이모 말 다시 듣기</button>':''}<div class="card"><h3>날마다 정답률</h3><svg class="chart" id="ch"></svg></div>
  <div class="card"><h3>4주 모험 지도</h3>${WORLDS.map((W,w)=>{const n=DAYS.filter((d,i)=>d.w===w&&S.days[i]?.done).length;return `<div class="wk"><span>${W.n}</span><div><span style="width:${n*20}%;background:${W.c}"></span></div><b>${n}/5</b></div>`}).join('')}</div>
  <div class="card"><h3>배지 ${S.badges.length} / ${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${S.badges.includes(b.id)?'':'lock'}"><i style="background:${b.c}">${b.g}</i>${b.n}</div>`).join('')}</div></div>`;
- lineChart($('#ch'),dayData())};
+ lineChart($('#ch'),dayData());const gc=$('#gcp');if(gc)gc.onclick=()=>gift(true)};
 
 /* ============ parent ============ */
 let pOK=false;

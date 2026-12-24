@@ -1,9 +1,9 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둡니다.
 // 앱 파일을 바꿀 때마다 VERSION 숫자를 올려 주세요.
-const VERSION = 'kongdak-v17';
+const VERSION = 'kongdak-v18';
 // 영어 음성은 앱을 새로 올려도 지우지 않습니다. 음성을 다시 녹음하면 숫자를 올려 주세요.
 const VOICE = 'kongdak-voice-1';
-const SHELL = ['./', './index.html', './firebase-config.js', './sync.js?v=2', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './firebase-config.js', './sync.js?v=2', './gift.js', './voice/gift.bin', './english/index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
