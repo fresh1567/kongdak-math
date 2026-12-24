@@ -1,6 +1,8 @@
-/* 깜짝 선물: 약속한 날까지 오면 선화 이모가 나와서 말해 줍니다. 음성은 voice/gift.bin(16kHz 4비트 ADPCM) */
+/* 깜짝 팝업: 선화 이모가 나와서 말해 줍니다. gift 선물 약속, a·b 칭찬. 음성은 voice/*.bin(16kHz 4비트 ADPCM) */
 (()=>{
-const LINES=[['수영아!<br>선화 이모야.',0],['여기까지 오느라<br>정말 고생했어!',3.05],['이모가 수영이<br>실제로 만나면,',6.74],['수영이가 갖고 싶은 선물<br>하나를 해 줄게!',10.22]],END=14.3;
+const MSG={gift:{f:'gift',lines:[['수영아!<br>선화 이모야.',0],['여기까지 오느라<br>정말 고생했어!',3.05],['이모가 수영이<br>실제로 만나면,',6.74],['수영이가 갖고 싶은 선물<br>하나를 해 줄게!',10.22]],end:14.3,cp:'선물 약속 쿠폰<b>갖고 싶은 선물 1개</b>이모 만나는 날 보여 주기'},
+ a:{f:'cheer-a',lines:[["수영아!<br>선화 이모야.",0],["어려운 문제도<br>포기하지 않다니,",3],["정말 정말 멋지다!",5.84],["이모가 힘껏 박수 보낼게!<br>짝짝짝!",7.98]],end:11.85,cp:'이모의 응원<b>코인 +50</b>'},
+ b:{f:'cheer-b',lines:[["짜잔!<br>선화 이모 또 왔지!",0],["어려운 문제를 풀수록<br>실력이 쑥쑥 자라고 있어!",3.46],["다시 해 보는 수영이가<br>이모는 정말 자랑스러워!",8.31],["끝까지 가면 더 큰 선물이<br>기다리고 있어!",13.13]],end:17.13,cp:'이모의 응원<b>코인 +50</b>'}};
 const STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767],IDX=[-1,-1,-1,-1,2,4,6,8];
 const wav=b=>{const n=b.length*2,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  let p=0,x=0;for(let i=0;i<n;i++){const c=i&1?b[i>>1]>>4:b[i>>1]&15,s=STEP[x];let q=s>>3;if(c&4)q+=s;if(c&2)q+=s>>1;if(c&1)q+=s>>2;p=Math.max(-32768,Math.min(32767,p+(c&8?-q:q)));x=Math.max(0,Math.min(88,x+[-1,-1,-1,-1,2,4,6,8][c&7]));v.setInt16(44+i*2,p,true)}return URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}))};
@@ -27,10 +29,10 @@ body.gifting{overflow:hidden}body.gifting #fx{z-index:960}
 @keyframes gfr{to{transform:rotate(1turn)}}@keyframes gft{0%,100%{transform:scale(.3) rotate(0);opacity:.2}50%{transform:scale(1.2) rotate(40deg);opacity:1}}@keyframes gfw{0%,60%,100%{transform:rotate(0) scale(1)}10%,30%,50%{transform:rotate(-7deg) scale(1.06)}20%,40%{transform:rotate(7deg) scale(1.06)}}@keyframes gfb{50%{transform:translateY(-7px)}}@keyframes gfp{from{transform:scale(.2);opacity:0}}@keyframes gfv{to{transform:rotate(-24deg)}}@keyframes gfe{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes gfm{0%,100%{opacity:1}50%{opacity:0}}
 @media (max-height:600px){#gift .aunt{width:26vh}#gift .bub{min-height:80px}}`;
 let css=0;const style=()=>{if(css)return;css=1;const e=document.createElement('style');e.textContent=CSS;document.head.append(e)};style();
-const load=()=>fetch('voice/gift.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>wav(new Uint8Array(b))).catch(()=>null);
-/* o: sound 소리 켬, quiet(켬/끔) 배경음악 줄이기, party 폭죽, open 상자를 연 순간, close 닫은 뒤 */
+const load=f=>fetch('voice/'+f+'.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>wav(new Uint8Array(b))).catch(()=>null);
+/* 띄웠으면 true를 돌려줍니다. o: kind gift·a·b, sound 소리 켬, quiet(켬/끔) 배경음악 줄이기, party 폭죽, open 상자를 연 순간, close 닫은 뒤 */
 window.showGift=async o=>{
- if(document.getElementById('gift'))return;const url=await Promise.race([load(),new Promise(r=>setTimeout(r,5000,null))]);if(document.getElementById('gift')||(o.still&&!o.still()))return;
+ if(document.getElementById('gift'))return false;const {f,lines:LINES,end:END,cp}=MSG[o.kind];const url=await Promise.race([load(f),new Promise(r=>setTimeout(r,5000,null))]);if(document.getElementById('gift')||(o.still&&!o.still()))return false;
  const g=document.createElement('div');g.id='gift';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','깜짝 선물');document.body.append(g);document.body.classList.add('gifting');
  const bg='<i class="ray"></i>'+Array.from({length:18},(_,i)=>`<i class="st" style="left:${(i*37+7)%96}%;top:${(i*53+5)%94}%;font-size:${16+i%4*8}px;animation-delay:${-(i%7)*.23}s">✦</i>`).join('');
  g.innerHTML=bg+'<h2>깜짝 선물 도착!</h2><button class="bx" aria-label="선물 상자 열기">'+BOX+'</button><p class="tap">톡 눌러서 열어 봐!</p>';
@@ -39,7 +41,7 @@ window.showGift=async o=>{
   if(url&&(o.sound||force)){o.quiet(true);au.currentTime=0;au.play().then(()=>{real=true},()=>{})}
   const step=()=>{if(me!==run)return;const t=real?(au.ended?END:au.currentTime):(performance.now()-t0)/1000;let n=0;LINES.forEach((l,i)=>{if(t>=l[1])n=i});if(n!==k){k=n;b.innerHTML='<span>'+LINES[k][0]+'</span>'}
    if(t>=END){g.classList.remove('talk');g.classList.add('done');o.quiet(false);o.party(2);return}raf=requestAnimationFrame(step)};step()};
- const open=()=>{o.open();g.innerHTML=bg+AUNT+'<div class="bub" aria-live="polite"></div><div class="cp">선물 약속 쿠폰<b>갖고 싶은 선물 1개</b>이모 만나는 날 보여 주기</div><div class="bt"><button class="re">다시 듣기</button><button class="ok">이모, 고마워요!</button></div>';o.party(1);play(false);
+ const open=()=>{o.open();g.innerHTML=bg+AUNT+'<div class="bub" aria-live="polite"></div><div class="cp">'+cp+'</div><div class="bt"><button class="re">다시 듣기</button><button class="ok">이모, 고마워요!</button></div>';o.party(1);play(false);
   g.querySelector('.re').onclick=()=>play(true);g.querySelector('.ok').onclick=()=>{run++;cancelAnimationFrame(raf);au.pause();o.quiet(false);g.remove();document.body.classList.remove('gifting');if(url)URL.revokeObjectURL(url);o.close&&o.close()};g.querySelector('.ok').focus({preventScroll:true})};
- const bx=g.querySelector('.bx');bx.onclick=open;bx.focus({preventScroll:true})};
+ const bx=g.querySelector('.bx');bx.onclick=open;bx.focus({preventScroll:true});return true};
 })();

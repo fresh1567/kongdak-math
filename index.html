@@ -360,7 +360,7 @@ ol.steps{margin:6px 0;padding-left:22px}ol.steps li{margin:4px 0}
 <canvas id="fx"></canvas>
 <script src="firebase-config.js"></script>
 <script src="sync.js?v=2"></script>
-<script src="gift.js"></script>
+<script src="gift.js?v=2"></script>
 <script>
 {
 /* ============ helpers ============ */
@@ -753,11 +753,18 @@ function flushQueue(done){const e=queue.shift();if(!e){done&&done();return}if(e.
 const app=$('#app');let view='home';
 function topbar(){const L=level(),a=xpFor(L),b=xpFor(L+1);return `<div class="top"><div class="lv"><b>Lv.${L}</b><div class="xpbar" title="다음 레벨까지"><span style="width:${Math.round((S.xp-a)/(b-a)*100)}%"></span></div></div><span class="pill coin"><i>C</i>${S.coins}</span><span class="pill tick"><i>인형</i>${S.basket.length}</span><button class="mus ${MUS.on()?'':'off'}" aria-label="배경음악 켜고 끄기" aria-pressed="${MUS.on()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/><path class="sl" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>`}
 function setTabs(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#tb').textContent=S.pend.length||'';$('#tb').style.display=S.pend.length?'':'none'}
-/* 깜짝 선물: 하루 미션을 GIFT_DAYS일 끝내면 홈에서 한 번 나옵니다. 주소 끝에 ?gift 를 붙이면 미리 볼 수 있어요. */
-const GIFT_DAYS=10,giftTest=location.search==='?gift';let giftSeen=false;
-function gift(again){if(!window.showGift||(!again&&(giftSeen||(!giftTest&&(S.gift||doneDays()<GIFT_DAYS)))))return;
- showGift({sound:S.set.sound,still:()=>view===(again?'me':'home')&&!ov.classList.contains('show')&&!$('#pro'),quiet:q=>q?MUS.stop():MUS.start(),party:n=>{snd('fan');confetti();fireworks(n*5);balloons(10)},open:()=>{giftSeen=true;if(!giftTest&&!S.gift){S.gift=today();save()}},close:()=>go(view)})}
-function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs();MUS.set(v==='claw'?'claw':'home');if(v==='home')setTimeout(()=>gift(),700)}
+/* 깜짝 팝업 3번: 남은 날을 셋으로 나눠 무작위로 하루씩 고르고, 그날 가장 어려운 단계의 문제를 맞히면 나옵니다.
+   그날 어려운 단계가 안 나왔으면 하루를 끝내고 홈에 왔을 때 나옵니다. 선물 약속(gift)은 마지막 한 번뿐입니다.
+   주소 끝에 ?gift, ?gift=a, ?gift=b 를 붙이면 기록 없이 미리 볼 수 있어요. */
+const giftTest=(/^\?gift(?:=(a|b))?$/.exec(location.search)||[]);let testSeen=!giftTest.length;
+function planGifts(){if(S.surp)return;const r=DAYS.map((_,i)=>i).filter(i=>!S.days[i]?.done),k=(S.gift?['a','b']:['a','b','gift']).slice(-Math.max(1,r.length)),n=k.length;
+ S.surp=r.length?k.map((x,i)=>({k:x,d:pick(r.slice(Math.floor(i*r.length/n),Math.floor((i+1)*r.length/n)))})):S.gift?[]:[{k:'gift',d:0}];save()}
+async function popGift(kind,still,close,e){if(!window.showGift)return false;
+ return showGift({kind,sound:S.set.sound,still,quiet:q=>q?MUS.stop():MUS.start(),party:n=>{snd('fan');confetti();fireworks(n*5);balloons(10)},open:()=>{if(!e)return;S.surp=S.surp.filter(x=>x!==e);if(e.k==='gift')S.gift=S.gift||today();else S.coins+=50;save()},close})}
+function homeGift(){const free=()=>view==='home'&&!ov.classList.contains('show')&&!$('#pro');
+ if(!testSeen){testSeen=true;return popGift(giftTest[1]||'gift',free,()=>go('home'))}
+ if(giftTest.length||S.partner===null)return;planGifts();const e=S.surp.find(x=>S.days[x.d]?.done);if(e)popGift(e.k,free,()=>go('home'),e)}
+function go(v){view=v;document.body.classList.remove('playing');window.scrollTo(0,0);(V[v]||V.home)();setTabs();MUS.set(v==='claw'?'claw':'home');if(v==='home')setTimeout(homeGift,700)}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 const V={};
@@ -800,7 +807,7 @@ function starter(){const opts=[0,1,2];let sel=null;app.innerHTML=`<div style="te
 let P=null;
 function startDay(i,practice=false){const st=S.days[i]?.st||[];const stage=practice?0:(st[0]?1:0);P={day:i,stage,practice,k:0,res:[],combo:0,adj:0,first:0,coins:0,t0:Date.now()};nextQ()}
 function startStage2(){P.stage=1;P.k=0;P.res=[];P.first=0;P.coins=0;P.adj=Math.min(P.adj,0);nextQ()}
-function nextQ(){const D=DAYS[P.day],base=STAGE_LV[P.stage][P.k],lv=Math.max(1,Math.min(3,base+P.adj));let p,g=0;do{p=G[D.k](lv)}while(g++<5&&P.last===p.q+p.ans);P.last=p.q+p.ans;P.p=p;P.tries=0;P.inp='';P.qt=Date.now();P.dis=[];renderQ()}
+function nextQ(){const D=DAYS[P.day],base=STAGE_LV[P.stage][P.k],lv=Math.max(1,Math.min(3,base+P.adj));let p,g=0;do{p=G[D.k](lv)}while(g++<5&&P.last===p.q+p.ans);P.last=p.q+p.ans;P.p=p;P.lv=lv;P.hard=false;P.tries=0;P.inp='';P.qt=Date.now();P.dis=[];renderQ()}
 function renderQ(){document.body.classList.add('playing');view='play';MUS.set('play');const D=DAYS[P.day],p=P.p;
  app.innerHTML=`<div class="ptop"><button class="quit" id="quit">그만</button><div class="pdots">${Array(NQ).fill(0).map((_,i)=>`<span class="${i<P.k?(P.res[i]===2?'ok':'so'):i===P.k?'cur':''}"></span>`).join('')}</div><div class="combo ${P.combo>=3?'on':''}" id="cmb">${P.combo>=2?'콤보 '+P.combo:'콤보'}</div></div>
  <div class="qcard"><div class="cheer" id="cheer">${pDoll()}</div><p class="qunit">${P.day+1}일차 · ${D.t} · ${P.stage+1}판 ${P.k+1}번</p><h2 class="q">${p.q}</h2>${p.vis?`<div class="vis">${p.vis}</div>`:''}
@@ -817,7 +824,7 @@ let sheetOpen=false;
 function sheet(cls,h,onNext,auto){const s=$('#sheet');s.className='sheet '+cls;s.firstElementChild.innerHTML=h;requestAnimationFrame(()=>s.classList.add('show'));sheetOpen=true;const t0=Date.now(),b=s.querySelector('.cta');const fin=(e)=>{if(!sheetOpen||(e&&Date.now()-t0<450))return;sheetOpen=false;s.classList.remove('show');onNext()};b.onclick=fin;b.focus({preventScroll:true});if(auto)setTimeout(fin,auto)}
 function logAns(res){const D=P.day,u=S.unit[D]||(S.unit[D]={n:0,first:0,ok:0,sec:0,days:[]}),t=today(),L=S.log[t]||(S.log[t]={n:0,first:0,sec:0}),sec=Math.min(90,Math.round((Date.now()-P.qt)/1000));u.n++;L.n++;u.sec+=sec;L.sec+=sec;if(res===2){u.first++;L.first++}if(res>=1)u.ok++;if(!u.days.includes(t))u.days.push(t);S.total++}
 function check(v,btn,ci){const p=P.p,ok=String(v)===p.ans;P.tries++;
- if(ok){const first=P.tries===1;let c=first?10:5,x=first?10:5;if(first){P.combo++;P.first++;S.best=Math.max(S.best,P.combo);if(P.combo===3||P.combo===5||P.combo===10){c+=P.combo*2;setTimeout(()=>balloons(P.combo===10?8:4),200)}if(P.combo%3===0)P.adj=Math.min(1,P.adj+1)}else{P.combo=0;S.retry++}P.res.push(first?2:1);logAns(first?2:1);P.coins+=c;gain(x,c);snd('ok');
+ if(ok){const first=P.tries===1;let c=first?10:5,x=first?10:5;if(first){P.combo++;P.first++;S.best=Math.max(S.best,P.combo);if(P.combo===3||P.combo===5||P.combo===10){c+=P.combo*2;setTimeout(()=>balloons(P.combo===10?8:4),200)}if(P.combo%3===0)P.adj=Math.min(1,P.adj+1)}else{P.combo=0;S.retry++}P.res.push(first?2:1);P.hard=P.lv>=3&&!P.practice;logAns(first?2:1);P.coins+=c;gain(x,c);snd('ok');
   const r=(btn||$('#disp')).getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,first?36:20,{v:6,sh:'s'});coinFly(btn||$('#disp'),first?5:3);const ch=$('#cheer');if(ch){ch.classList.remove('hop');void ch.offsetWidth;ch.classList.add('hop')}
   const cm=$('#cmb');if(cm){cm.textContent=P.combo>=2?'콤보 '+P.combo:'콤보';cm.classList.toggle('on',P.combo>=3)}
   const praise=first?pick(['정답!','딩동댕!','완벽해!','최고야!','멋져!']):pick(['해냈다!','다시 해서 맞혔어!','포기 안 했네!']);
@@ -827,7 +834,8 @@ function check(v,btn,ci){const p=P.p,ok=String(v)===p.ans;P.tries++;
   sheet('so',`<h3>${pick(['아깝다!','거의 다 왔어!','한 번 더 해 보자!'])}</h3><p><b>힌트</b> · ${p.hint}</p><button class="cta so">다시 해 볼게요</button>`,()=>{});return}
  P.res.push(0);logAns(0);gain(2,2);P.coins+=2;
  sheet('ex',`<h3>같이 풀어 보자</h3><p>정답은 <b style="font:26px Jua">${p.ans}</b></p><p>${p.ex}</p><p class="small" style="color:inherit">틀려도 괜찮아. 끝까지 도전해서 도전 코인 +2!</p><button class="cta ex">알겠어요!</button>`,advance)}
-function advance(){P.k++;if(P.k<NQ)nextQ();else stageEnd()}
+async function advance(){const me=P,nx=()=>{if(P!==me)return;P.k++;if(P.k<NQ)nextQ();else stageEnd()},e=P.hard&&!giftTest.length&&(planGifts(),S.surp.find(x=>x.d===P.day));
+ if(!e)return nx();app.inert=true;let ok=false;try{ok=await popGift(e.k,()=>P===me&&view==='play',nx,e)}catch(x){}app.inert=false;if(!ok)nx()}
 function stageEnd(){const D=P.day,d=S.days[D]||(S.days[D]={st:[0,0],done:null});const stars=P.first===NQ?3:P.first>=4?2:1;if(P.first===NQ)S.perfect++;
  d.st[P.stage]=Math.max(d.st[P.stage]||0,stars);if(!P.practice){d.f=d.f||[0,0];d.f[P.stage]=P.first}let dayDone=false,tier=0;const sc=(d.f?.[0]||0)+(d.f?.[1]||0);
  if(P.stage===1&&!P.practice&&!d.done){d.done=today();dayDone=true;tier=tierOf(sc);d.tier=tier;S.pend.push({s:tier,day:D})}
@@ -902,7 +910,7 @@ V.me=()=>{const L=level(),tot=Object.values(S.log).reduce((a,l)=>a+l.n,0),fst=Ob
  ${S.gift?'<button class="giftcp" id="gcp" style="display:block;max-width:none;margin:0 0 14px">선물 약속 쿠폰<b>갖고 싶은 선물 1개</b>눌러서 이모 말 다시 듣기</button>':''}<div class="card"><h3>날마다 정답률</h3><svg class="chart" id="ch"></svg></div>
  <div class="card"><h3>4주 모험 지도</h3>${WORLDS.map((W,w)=>{const n=DAYS.filter((d,i)=>d.w===w&&S.days[i]?.done).length;return `<div class="wk"><span>${W.n}</span><div><span style="width:${n*20}%;background:${W.c}"></span></div><b>${n}/5</b></div>`}).join('')}</div>
  <div class="card"><h3>배지 ${S.badges.length} / ${BADGES.length}</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${S.badges.includes(b.id)?'':'lock'}"><i style="background:${b.c}">${b.g}</i>${b.n}</div>`).join('')}</div></div>`;
- lineChart($('#ch'),dayData());const gc=$('#gcp');if(gc)gc.onclick=()=>gift(true)};
+ lineChart($('#ch'),dayData());const gc=$('#gcp');if(gc)gc.onclick=()=>popGift('gift',()=>view==='me',()=>go('me'))};
 
 /* ============ parent ============ */
 let pOK=false;
