@@ -139,7 +139,7 @@ else{
     A.onAuthStateChanged(au,u=>{if(off){off();off=null}if(stop){stop();stop=null}learners=[];sel=null;devs=null;
       if(!u)return login();
       app.innerHTML='<p>기록을 불러오는 중이에요.</p>';
-      off=F.onSnapshot(F.collection(db,'learners'),s=>setLearners(s.docs.map(d=>({id:d.id,name:String(d.data().name||'학습자'),given:Number(d.data().given)||0,made:d.data({serverTimestamps:'estimate'}).made?.toMillis()||0})).sort((a,b)=>a.made-b.made)),e=>{if(e.code==='permission-denied'){login('이 계정은 관리자가 아니에요. 다른 구글 계정으로 로그인해 주세요.')}else fail(e)});
+      off=F.onSnapshot(F.collection(db,'learners'),s=>setLearners(s.docs.filter(d=>!d.data().site).map(d=>({id:d.id,name:String(d.data().name||'학습자'),given:Number(d.data().given)||0,made:d.data({serverTimestamps:'estimate'}).made?.toMillis()||0})).sort((a,b)=>a.made-b.made)),e=>{if(e.code==='permission-denied'){login('이 계정은 관리자가 아니에요. 다른 구글 계정으로 로그인해 주세요.')}else fail(e)});
     });
   }catch(e){app.innerHTML='<section><h1>콩닥 학습 관리자</h1><p>화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p></section>'}
 }
