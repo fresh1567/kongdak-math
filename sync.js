@@ -35,9 +35,9 @@
     if (next !== sent && !timer) timer = setTimeout(send, ok ? 4000 : 60000);
   };
   KSYNC.push = S => {
-    const days = {}; for (const k in S.days) if (S.days[k].done) days[k] = S.days[k].done;
+    const fast = Object.keys(S.days || {}).filter(k => S.days[k].fast), days = {}; for (const k in S.days) if (S.days[k].done) days[k] = S.days[k].done;
     if (!Object.keys(EN ? S.w : S.log).length) return;
-    next = JSON.stringify(EN ? { v: 1, k: 'en', log: S.log || {}, w: S.w, done: days, lv: S.lv } : { v: 1, ...(APP === 'math' ? {} : { k: APP }), log: S.log, unit: S.unit, done: days });
+    next = JSON.stringify(EN ? { v: 1, k: 'en', log: S.log || {}, w: S.w, done: days, lv: S.lv } : { v: 1, ...(APP === 'math' ? {} : { k: APP }), log: S.log, unit: S.unit, done: days, ...(fast.length ? { fast } : {}) });
     if (document.hidden) send(); else if (!timer && next !== sent) timer = setTimeout(send, 4000);
   };
   addEventListener('online', send);

@@ -1,9 +1,9 @@
 // 오프라인에서도 열리도록 앱 파일과 글꼴을 저장해 둡니다.
 // 앱 파일을 바꿀 때마다 VERSION 숫자를 올려 주세요.
-const VERSION = 'kongdak-v23';
+const VERSION = 'kongdak-v24';
 // 영어 음성은 앱을 새로 올려도 지우지 않습니다. 음성을 다시 녹음하면 숫자를 올려 주세요.
 const VOICE = 'kongdak-voice-1';
-const SHELL = ['./', './index.html', './firebase-config.js', './sync.js?v=4', './art.js?v=1', './math/index.html', './social/index.html', './science/index.html', './explore/explore.css?v=1', './explore/app.js?v=1', './explore/social.js?v=1', './explore/science.js?v=1', './gift.js?v=4', './voice/gift.bin', './voice/cheer-a.bin', './voice/cheer-b.bin', './voice/santa-ko.bin', './voice/santa-en.bin', './english/index.html', './train/index.html', './train/stations.js?v=1', './train/kit.js?v=1', './train/app.js?v=2', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './firebase-config.js', './sync.js?v=5', './art.js?v=2', './math/index.html', './social/index.html', './science/index.html', './explore/explore.css?v=1', './explore/app.js?v=1', './explore/social.js?v=1', './explore/science.js?v=1', './gift.js?v=4', './voice/gift.bin', './voice/cheer-a.bin', './voice/cheer-b.bin', './voice/santa-ko.bin', './voice/santa-en.bin', './english/index.html', './train/index.html', './train/stations.js?v=1', './train/kit.js?v=1', './train/app.js?v=2', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

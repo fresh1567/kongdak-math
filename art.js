@@ -23,3 +23,44 @@
   };
   window.FRIENDS = [['🎅', '산타할아버지', '허허허, 열심히 하는 모습을 보러 왔단다!'], ['👩‍🚀', '우주인', '지구에서 제일 반짝이는 친구가 여기 있네!'], ['🦖', '아기 공룡', '크앙! 놀랐지? 나는 네 편이야!'], ['🧙‍♀️', '마법사', '수리수리! 집중력이 두 배가 되어라!'], ['🦄', '유니콘', '무지개를 타고 응원하러 왔어!'], ['👽', '외계인', '삐리삐리. 지구 공부, 재미있다!'], ['🧜‍♀️', '인어', '바닷속까지 네 소문이 났어!'], ['🐼', '판다', '대나무 먹다가 달려왔어. 헥헥!'], ['🦸‍♀️', '번개 영웅', '진짜 영웅은 끝까지 해 보는 사람이야!'], ['🧚', '요정', '반짝 가루를 뿌려 줄게. 뾰로롱!'], ['🐲', '아기 용', '불 대신 풍선을 뿜어 볼게. 푸우!'], ['🦉', '박사 부엉이', '부엉부엉, 아주 훌륭한 생각이야!'], ['🐧', '펭귄', '남극에서 뒤뚱뒤뚱 걸어왔어!'], ['⛄', '눈사람', '녹기 전에 응원하고 갈게!'], ['🦥', '나무늘보', '천… 천… 히… 해도… 괜찮아…'], ['👑', '생쥐 대왕', '치즈 대신 친구를 찾으러 왔지!']];
 })();
+
+/* 도장판: 어느 과목이든 새 칸을 끝내면 도장 1개, 다섯 과목을 합쳐 10개마다 선화이모 선물권 1장. 3문제로 통과한 칸은 세지 않습니다. */
+(() => {
+  const FROM = '2026-12-29', EACH = 10, SUF = window.KSYNC && KSYNC.key.includes(':') ? KSYNC.key.slice(KSYNC.key.indexOf(':')) : '', KEY = 'kongdak-stamp-v1' + SUF;
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {} } catch (e) { return {} } };
+  const dates = () => ['math', 'english', 'social', 'science', 'train'].flatMap(b => Object.values(load(`kongdak-${b}-v1${SUF}`).days || {}).filter(d => d && typeof d.done === 'string' && d.done >= FROM && !d.fast).map(d => d.done)).sort();
+  const STAR = '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z" fill="#fff"/>';
+  const BOX = '<path d="M4 9h16v4H4zM5.5 13h13v7h-13zM12 9v11M12 9c-5 0-5-5-2-5 1.500 0 2 3 2 5 0-2 .5-5 2-5 3 0 3 5-2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'.replace('1.500', '1.5');
+  const css = document.createElement('style');
+  css.textContent = `.stb{display:block;width:100%;background:#fff;border:0;border-radius:22px;padding:9px 12px 11px;margin-top:16px;box-shadow:0 5px 0 rgba(60,30,50,.16);color:#4A3046;font:18px/1.3 Jua,'Malgun Gothic',sans-serif;text-align:left;cursor:pointer}.stb b{font-weight:400;float:right;color:#C4204F}
+.stb i,.skp i{font-style:normal;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#F3E6EC;color:#8A6A7C;font-size:14px}.stb div{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:7px;clear:both}.stb .on{background:#D92B5B;transform:rotate(-9deg)}.stb svg{width:78%}.stb .gf{background:#FFD23F;color:#7A3A00}
+.stc{position:fixed;left:50%;top:14px;z-index:60;pointer-events:none;background:#D92B5B;color:#fff;border-radius:22px;padding:10px 20px;font:21px/1.3 Jua,'Malgun Gothic',sans-serif;white-space:nowrap;box-shadow:0 5px 0 #8E1437;animation:stc 3.4s forwards}@keyframes stc{0%{transform:translate(-50%,-90px) scale(1.5) rotate(-6deg)}10%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-90px)}}
+.skp{position:fixed;inset:0;z-index:28;background:rgba(40,20,40,.68);display:grid;place-items:center;padding:20px;color:#4A3046;font:20px/1.4 Jua,'Malgun Gothic',sans-serif;text-align:center}.skp>div{width:min(100%,350px)}.skp h2{font-weight:400;font-size:30px;line-height:1.25;margin:0 0 14px;color:#fff}
+.tk{background:#FFF3C4;border-radius:22px;padding:18px 16px 16px;position:relative;overflow:hidden;box-shadow:0 8px 0 #D99A1C;animation:tk .6s cubic-bezier(.2,1.6,.4,1)}.tk::before,.tk::after{content:'';position:absolute;top:58%;width:28px;height:28px;border-radius:50%;background:#3F2A3D}.tk::before{left:-14px}.tk::after{right:-14px}@keyframes tk{from{transform:scale(.3) rotate(-20deg)}}
+.tk svg{width:104px;color:#D92B5B}.tk strong{display:block;font-weight:400;font-size:34px;line-height:1.2;color:#C4204F}.tk hr{border:0;border-top:3px dashed #D9A94A;margin:14px 12px 12px}.tk p{margin:0}
+.skp button{width:100%;min-height:62px;border:0;border-radius:22px;background:#E8447A;color:#fff;font:23px Jua,'Malgun Gothic',sans-serif;margin-top:20px;box-shadow:0 6px 0 #A82452;cursor:pointer}@media (prefers-reduced-motion:reduce){.tk{animation:none}.stc{animation:none;transform:translate(-50%,0)}}`;
+  document.head.append(css);
+  const play = f => { try { f() } catch (e) {} };
+  const party = () => { play(() => snd('fan')); play(() => confetti()); play(() => balloons(10)); play(() => fireworks(5)) };
+  function pop(title, card, ok) { const p = document.createElement('div'); p.className = 'skp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', '선화이모 선물권'); p.innerHTML = `<div><h2>${title}</h2><div class="tk">${card}</div><button>${ok}</button></div>`; document.body.append(p); const b = p.querySelector('button'); b.focus({ preventScroll: true }); b.onclick = () => p.remove() }
+  const ticket = (no, d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${BOX}</svg><strong>선화이모 선물권</strong><hr><p>${no}번째 선물권<br>${+d.slice(5, 7)}월 ${+d.slice(8)}일, 도장 ${EACH}개 완성!</p><p>이모에게 이 화면을 보여 줘!</p>`;
+  function open() {
+    const a = dates(), c = Math.floor(a.length / EACH), left = EACH - a.length % EACH;
+    if (c) pop(`선물권 ${c}장을 모았어!`, ticket(c, a[c * EACH - 1]) + `<p>다음 선물권까지 도장 ${left}개</p>`, '닫기');
+    else pop('도장을 모아 봐!', `<svg viewBox="0 0 24 24" aria-hidden="true">${BOX}</svg><p>어느 과목이든 새 칸을 끝내면 도장이 쾅!<br>10개를 모으면 선화이모 선물권이 나와.</p><hr><p>앞으로 ${left}개 남았어.</p>`, '알겠어!');
+  }
+  function check() {
+    if (document.querySelector('.skp,#gift,#pop.show')) return;
+    const a = dates(), n = a.length, s = load(KEY), c = Math.floor(n / EACH), old = s.n || 0; if (n <= old) return;
+    const was = Math.floor(old / EACH); try { localStorage.setItem(KEY, JSON.stringify({ n })) } catch (e) {}
+    if (c > was) { party(); return pop('도장 10개를 다 모았어!', ticket(c, a[c * EACH - 1]), '이모, 고마워요!') }
+    const k = n % EACH, e = document.createElement('div'); e.className = 'stc'; e.setAttribute('role', 'status'); e.textContent = k === 5 ? '도장 쾅! 벌써 절반이야!' : `도장 쾅! ${k} / ${EACH}`; document.body.append(e); setTimeout(() => e.remove(), 3500);
+    play(() => snd('boing')); if (k === 5) play(() => confetti());
+  }
+  window.STAMP = {
+    later: () => setTimeout(() => { if (document.querySelector('.knav,.stb')) check() }, 700), open,
+    board: () => { const n = dates().length, c = Math.floor(n / EACH), k = n % EACH; return `<button class="stb" aria-label="도장 ${EACH}개 중 ${k}개. 선화이모 선물권 ${c}장">${c ? `<b>선물권 ${c}장</b>` : ''}도장 10개면 선화이모 선물권!<div>${Array.from({ length: EACH }, (_, j) => j < k ? `<i class="on"><svg viewBox="0 0 24 24">${STAR}</svg></i>` : j === EACH - 1 ? `<i class="gf"><svg viewBox="0 0 24 24">${BOX}</svg></i>` : `<i>${j + 1}</i>`).join('')}</div></button>` }
+  };
+  const nav = ART.nav; ART.nav = k => { STAMP.later(); return nav(k) };
+  document.addEventListener('click', e => { if (e.target.closest('.stb')) open() });
+})();

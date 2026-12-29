@@ -24,18 +24,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #app{max-width:480px;margin:0 auto;padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px));position:relative}
 .top{display:flex;align-items:center;justify-content:space-between}h1{font-size:28px;line-height:1.2}
 .pill{background:#fff;border-radius:23px;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(60,30,50,.14)}.pill svg{width:22px}.mus.off{opacity:.5}
-.hi{position:relative;height:112px;display:flex;align-items:flex-end;gap:14px}.hi .doll{width:92px;flex:none;animation:bob 1.7s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}
+.hi{position:relative;height:108px;display:flex;align-items:flex-end;gap:14px}.hi .doll{width:92px;flex:none;animation:bob 1.7s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px)}}
 .bub{background:#fff;border-radius:20px;padding:11px 14px;font-size:20px;line-height:1.35;margin-bottom:30px;position:relative}.bub::before{content:'';position:absolute;left:-12px;bottom:14px;border:8px solid transparent;border-right:13px solid #fff;border-left:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:14px}
-.tile{position:relative;height:144px;border-radius:26px;background:var(--c);box-shadow:0 6px 0 var(--d);color:#fff;text-decoration:none;padding:12px 14px;display:block}.tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
+.tile{position:relative;height:136px;border-radius:26px;background:var(--c);box-shadow:0 6px 0 var(--d);color:#fff;text-decoration:none;padding:12px 14px;display:block}.tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--d)}
 .tile h2{font-size:28px;line-height:1.1}.tile p{font-size:16px}.tile .art{position:absolute;right:8px;bottom:26px;height:86px;display:flex;align-items:flex-end;justify-content:flex-end}.tile .art>*{height:100%;width:auto}.tile .art .doll{height:62px}
 .tile .bar{position:absolute;left:14px;right:14px;bottom:13px;height:9px;border-radius:5px;background:rgba(0,0,0,.28);overflow:hidden}.tile .bar i{display:block;height:100%;border-radius:5px;background:#FFD23F}
-.tile.wide{grid-column:1/-1;height:112px}.tile.wide .art{height:88px;bottom:20px;right:20px;gap:10px}.tile.wide .bar{right:46%}
+.tile.wide{grid-column:1/-1;height:106px}.tile.wide .art{height:88px;bottom:20px;right:20px;gap:10px}.tile.wide .bar{right:46%}
 .tile .ok{position:absolute;top:-13px;right:10px;background:#fff;color:var(--c);border-radius:14px;padding:3px 12px;font-size:16px;box-shadow:0 0 0 3px var(--c)}
 .tile.go{outline:5px solid #FFD23F;outline-offset:-1px}.tile .new{position:absolute;top:-13px;right:10px;background:#FFD23F;color:#4A2B00;border-radius:14px;padding:3px 12px;font-size:16px;animation:bob .7s ease-in-out infinite alternate}
 .math .claw{position:absolute;height:44px!important;right:20px;top:-6px}.math .art{align-items:flex-end}
 .peek{position:absolute;right:-20px;top:58px;font-size:50px;line-height:1;z-index:2;animation:pk 2.4s ease-in-out infinite alternate}@keyframes pk{from{transform:translateX(44px) rotate(-14deg)}to{transform:rotate(-8deg)}}
-.credit{text-align:center;margin-top:18px;font-size:17px}
+.credit{text-align:center;margin-top:12px;font-size:17px}
 #pop{position:fixed;inset:0;z-index:24;background:rgba(40,20,40,.6);display:none;align-items:center;justify-content:center;padding:20px}#pop.show{display:flex}#pop>div{background:#fff;border-radius:32px;padding:22px;text-align:center;width:min(100%,360px);font-size:20px}#pop span{font-size:116px;line-height:1.2;display:block;animation:bob .5s infinite alternate}#pop button{width:100%;min-height:62px;border-radius:22px;background:#E8447A;color:#fff;font-size:23px;margin-top:14px;box-shadow:0 6px 0 #A82452}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160px);background:#2F1F2C;color:#fff;border-radius:18px;padding:12px 18px;z-index:40;transition:transform .3s;width:max-content;max-width:90vw}#toast.show{transform:translate(-50%,0)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
@@ -47,8 +47,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <main id="app"></main><div id="pop"></div><div id="toast" role="status"></div><canvas id="fx"></canvas>
 <script src="firebase-config.js"></script>
 <script>window.KSYNC_APP='hub'</script>
-<script src="sync.js?v=4"></script>
-<script src="art.js?v=1"></script>
+<script src="sync.js?v=5"></script>
+<script src="art.js?v=2"></script>
 <script src="train/kit.js?v=1"></script>
 <script>
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},SUF=window.KSYNC?KSYNC.key.replace('kongdak-hub-v1',''):'',KEY='kongdak-hub-v1'+SUF;
@@ -63,10 +63,10 @@ function draw(){
   const art={math:`${dollSvg(me===5?4:5,{plain:1})}${dollSvg(me,{plain:1})}${ART.claw()}`,en:ART.egg(),ss:ART.balloon(),sc:ART.robot(Math.min(4,Math.floor(st.sc.n/22*4+.35))),tm:dollSvg(15,{head:'crown'})+ART.clock()};
   $('#app').innerHTML=`<div class="top"><h1>수영이의 콩닥 마을</h1><button class="pill mus ${MUS.on()?'':'off'}" aria-label="배경음악" aria-pressed="${MUS.on()}">${ART.ico('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>')}</button></div>
   <div class="hi">${dollSvg(me,{head:math.acc?.head,face:math.acc?.face})}<p class="bub">${msg}</p>${S.peek!==T?`<button class="peek" id="pk" aria-label="누가 숨어 있어요">${FRIENDS[+T.slice(-2)%FRIENDS.length][0]}</button>`:''}</div>
-  <nav class="grid" aria-label="과목">${ART.SUBJ.map(s=>`<a class="tile ${s.k} ${s.k==='tm'?'wide':''} ${rec===s?'go':''}" href="${s.p}" style="--c:${s.c};--d:${s.d}"><h2>${s.k==='tm'?'시간과 길이':s.n}</h2><p>${s.t}</p><div class="art">${art[s.k]}</div>${st[s.k].last===T?'<span class="ok">오늘 했어요!</span>':''}<div class="bar" role="img" aria-label="${DB[s.k][1]}칸 중 ${st[s.k].n}칸"><i style="width:${st[s.k].n/DB[s.k][1]*100}%"></i></div>${rec===s?'<span class="new">오늘은 여기!</span>':''}</a>`).join('')}</nav><p class="credit">수영이를 위해 신선나라가 만들었어요</p>`;
+  <nav class="grid" aria-label="과목">${ART.SUBJ.map(s=>`<a class="tile ${s.k} ${s.k==='tm'?'wide':''} ${rec===s?'go':''}" href="${s.p}" style="--c:${s.c};--d:${s.d}"><h2>${s.k==='tm'?'시간과 길이':s.n}</h2><p>${s.t}</p><div class="art">${art[s.k]}</div>${st[s.k].last===T?'<span class="ok">오늘 했어요!</span>':''}<div class="bar" role="img" aria-label="${DB[s.k][1]}칸 중 ${st[s.k].n}칸"><i style="width:${st[s.k].n/DB[s.k][1]*100}%"></i></div>${rec===s?'<span class="new">오늘은 여기!</span>':''}</a>`).join('')}</nav>${STAMP.board()}<p class="credit">수영이를 위해 신선나라가 만들었어요</p>`;
   if($('#pk'))$('#pk').onclick=()=>{S.peek=T;save();const f=FRIENDS[+T.slice(-2)%FRIENDS.length];$('#pk').remove();snd('fan');balloons(9);confetti();$('#pop').innerHTML=`<div role="dialog" aria-modal="true"><h2>찾았다!</h2><span>${f[0]}</span><h2>${f[1]}</h2><p>${f[2]}</p><button>고마워!</button></div>`;$('#pop').classList.add('show');$('#pop button').onclick=()=>$('#pop').classList.remove('show')};
 }
-draw();MUS.set('home');addEventListener('pageshow',e=>{if(e.persisted)draw()});
+draw();STAMP.later();MUS.set('home');addEventListener('pageshow',e=>{if(e.persisted){draw();STAMP.later()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

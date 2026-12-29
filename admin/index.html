@@ -64,6 +64,7 @@ function draw(){
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
   if(!L)return;
   $('#copy').onclick=()=>navigator.clipboard.writeText(link(L.id)).then(()=>msg('학습 주소를 복사했어요'),()=>prompt('이 주소를 복사하세요.',link(L.id)));
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const c=Math.floor(stamps().length/10);api.give(L.id,Math.max(0,Math.min(L.given||0,c)+ +b.dataset.g)).then(()=>msg('저장했어요'),fail)});
   $('#del').onclick=()=>{if(confirm(`${L.name}의 저장된 기록과 주소를 모두 삭제할까요? 되돌릴 수 없어요.`))api.del(L.id).then(()=>msg('삭제했어요'),fail)};
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('이 기기의 저장된 기록을 삭제할까요? 되돌릴 수 없어요. 그 기기에서 다시 학습하면 기록이 다시 올라와요.'))api.delDev(L.id,b.dataset.d).then(()=>msg('삭제했어요'),fail)});
 }
@@ -71,7 +72,7 @@ function body(L){
   const addr=`<section><h2>학습 주소</h2><p class="mut">아이 기기에서 이 주소를 한 번 열면 다섯 과목 기록이 모두 저장돼요. 주소를 아는 사람은 기록을 보탤 수 있으니 가족에게만 보내세요.</p><button class="main" id="copy">학습 주소 복사</button></section>`;
   const manage=`<section><h2>기기와 삭제</h2>${(devs||[]).map((d,i)=>`<p>기기 ${i+1} ${NAME[kind(d)]||'기타'} <span class="mut">마지막 저장 ${d.at?esc(d.at.toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})):'-'}</span> <button data-d="${esc(d.id)}">이 기기 기록 삭제</button></p>`).join('')}<button id="del">학습자 삭제</button></section>`;
   if(!devs)return '<section><p>기록을 불러오는 중이에요.</p></section>'+addr+manage;
-  if(tab==='all')return bodyAll()+addr+manage;
+  if(tab==='all')return bodyAll()+gifts(L)+addr+manage;
   if(tab==='en')return bodyEn(devs.filter(isEn).map(d=>d.data))+addr+manage;
   const [,tot,UN,word]=SUB[tab],{log,unit,done}=merge(devs.filter(d=>kind(d)===tab).map(d=>d.data)),keys=Object.keys(log).sort();
   if(!keys.length)return '<section><h2>아직 저장된 학습이 없어요</h2><p>아래 주소를 아이 기기에서 열고 문제를 풀면 여기에 나타나요.</p></section>'+addr+manage;
@@ -84,6 +85,11 @@ function body(L){
   <section><h2>${word}별</h2><p class="mut">${tab==='math'?'':`${tot}개 ${word} 중 ${Object.keys(done).length}개를 끝냈어요. `}6문제 이상 풀었고 한 번에 맞힌 비율이 60%보다 낮으면 표시해요.</p><table><thead><tr><th>${word}</th><th>푼 문제</th><th>한 번에</th><th>한 문제당</th></tr></thead><tbody>${us.map(i=>{const u=unit[i];return `<tr><td>${UN[i]}${u.n>=6&&u.first/u.n<.6?'<span class="flag">다시 보기</span>':''}</td><td>${u.n}</td><td>${pct(u.first,u.n)}</td><td>${Math.round(u.sec/u.n)}초</td></tr>`}).join('')}</tbody></table></section>
   <section><h2>날짜별 기록</h2><table><thead><tr><th>날짜</th><th>푼 문제</th><th>한 번에</th><th>시간</th></tr></thead><tbody>${keys.slice(-30).reverse().map(k=>`<tr><td>${md(k)} <span class="mut">${esc(on(k))}</span></td><td>${log[k].n}</td><td>${pct(log[k].first,log[k].n)}</td><td>${mins(log[k].sec)}</td></tr>`).join('')}</tbody></table></section>`+addr+manage;
 }
+// 도장: 다섯 과목에서 2026-12-29부터 끝낸 칸(3문제로 통과한 칸 제외). 10개마다 선물권 1장. art.js와 같은 규칙입니다.
+function stamps(){return Object.keys(SUB).flatMap(k=>{const l=devs.filter(d=>kind(d)===k).map(d=>d.data).filter(Boolean),fast=new Set(l.flatMap(o=>Array.isArray(o.fast)?o.fast.map(String):[]));return Object.entries((k==='en'?mergeEn(l):merge(l)).done).filter(([i,d])=>d>='2026-12-29'&&!fast.has(i)).map(x=>x[1])}).sort()}
+function gifts(L){
+  const a=stamps(),c=Math.floor(a.length/10),g=Math.min(L.given||0,c);
+  return `<section><h2>${c>g?`드릴 선물이 ${c-g}개 있어요`:'선화이모 선물권'}</h2><div class="tiles"><div><div class="num">${a.length%10} / 10</div><span class="mut">지금 모은 도장</span></div><div><div class="num">${c}장</div><span class="mut">받은 선물권</span></div></div>${Array.from({length:c},(_,i)=>`<p>${i+1}번째 선물권 ${md(a[i*10+9])} <span class="mut">${i<g?'선물 줬어요':'아직 안 줬어요'}</span></p>`).join('')}${c>g?'<button class="main" data-g="1">선물 줬어요</button> ':''}${g?'<button data-g="-1">마지막 표시 취소</button>':''}<p class="mut">어느 과목이든 새 칸을 끝내면 도장 1개예요. 2026년 12월 29일부터 세고, 3문제로 통과한 칸은 세지 않아요.</p></section>`}
 function bodyAll(){
   const T=back(0),rows=Object.entries(SUB).map(([k,[n,tot]])=>{const l=devs.filter(d=>kind(d)===k).map(d=>d.data),m=k==='en'?mergeEn(l):merge(l),t=m.log[T]||{n:0,first:0},keys=Object.keys(m.log).sort();let a=0,b=0;for(const x of Object.values(m.log)){a+=x.first;b+=x.n}return{k,n,tot,log:m.log,t,a,b,last:keys.at(-1),done:Object.keys(m.done).length}});
   if(!rows.some(r=>r.last))return '<section><h2>아직 저장된 학습이 없어요</h2><p>아래 주소를 아이 기기에서 열고 문제를 풀면 여기에 나타나요.</p></section>';
@@ -111,8 +117,8 @@ function login(note){app.innerHTML=`<section><h1>콩닥 학습 관리자</h1><p>
 const C=window.KONGDAK_FB||{};
 if(['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?demo'){
   const mk=(from,to,f)=>{const log={};for(let i=from;i>=to;i--)if(i%5!==3)log[back(i)]={n:12+(i%3)*4,first:Math.round((12+(i%3)*4)*f),sec:500+i*20};return log};
-  const D=[{id:'a',at:new Date(),data:{log:mk(10,0,.7),unit:{0:{n:60,first:48,ok:58,sec:1500,days:[back(10),back(9)]},3:{n:24,first:12,ok:20,sec:1100,days:[back(1),back(0)]}},done:{0:back(9)}}},{id:'b',at:new Date(),data:{v:1,k:'tm',log:mk(3,0,.8),unit:{0:{n:6,first:6,ok:6,sec:60,days:[back(3)]},9:{n:8,first:4,ok:7,sec:300,days:[back(0)]}},done:{0:back(3)}}},{id:'e',at:new Date(),data:{v:1,k:'ss',log:mk(1,0,.8),unit:{0:{n:6,first:5,ok:6,sec:120,days:[back(1)]},8:{n:12,first:6,ok:9,sec:400,days:[back(0)]}},done:{0:back(1),8:back(0)}}},{id:'f',at:new Date(),data:{v:1,k:'sc',log:mk(2,1,.9),unit:{8:{n:12,first:10,ok:12,sec:300,days:[back(2)]}},done:{8:back(2)}}},{id:'c',at:new Date(),data:{v:1,k:'en',lv:2,log:{[back(1)]:{n:6,f:4,s:2,sf:1},[back(0)]:{n:5,f:4,s:1,sf:1}},w:{apple:{n:2,x:0},zebra:{n:2,x:3}},done:{0:back(3),1:back(1)}}}];
-  api={out(){},add:async n=>setLearners([...learners,{id:'x'+learners.length,name:n}]),del:async i=>setLearners(learners.filter(x=>x.id!==i)),delDev:async()=>{},watch:(i,cb)=>{setTimeout(()=>cb(i==='demo'?D:[]));return()=>{}}};
+  const D=[{id:'a',at:new Date(),data:{log:mk(10,0,.7),unit:{0:{n:60,first:48,ok:58,sec:1500,days:[back(10),back(9)]},3:{n:24,first:12,ok:20,sec:1100,days:[back(1),back(0)]}},done:{0:back(9)}}},{id:'b',at:new Date(),data:{v:1,k:'tm',log:mk(3,0,.8),unit:{0:{n:6,first:6,ok:6,sec:60,days:[back(3)]},9:{n:8,first:4,ok:7,sec:300,days:[back(0)]}},done:{0:back(3)}}},{id:'e',at:new Date(),data:{v:1,k:'ss',log:mk(1,0,.8),unit:{0:{n:6,first:5,ok:6,sec:120,days:[back(1)]},8:{n:12,first:6,ok:9,sec:400,days:[back(0)]}},done:{0:back(1),8:back(0)}}},{id:'f',at:new Date(),data:{v:1,k:'sc',log:mk(2,1,.9),unit:{8:{n:12,first:10,ok:12,sec:300,days:[back(2)]}},done:Object.fromEntries(Array.from({length:10},(_,i)=>[i,back(0)]))}},{id:'c',at:new Date(),data:{v:1,k:'en',lv:2,log:{[back(1)]:{n:6,f:4,s:2,sf:1},[back(0)]:{n:5,f:4,s:1,sf:1}},w:{apple:{n:2,x:0},zebra:{n:2,x:3}},done:{0:back(3),1:back(1)}}}];
+  api={out(){},add:async n=>setLearners([...learners,{id:'x'+learners.length,name:n}]),del:async i=>setLearners(learners.filter(x=>x.id!==i)),delDev:async()=>{},give:async(i,n)=>setLearners(learners.map(x=>x.id===i?{...x,given:n}:x)),watch:(i,cb)=>{setTimeout(()=>cb(i==='demo'?D:[]));return()=>{}}};
   setLearners([{id:'demo',name:'예시 학습자'}]);
 }else if(!C.projectId)app.innerHTML='<section><h1>콩닥 학습 관리자</h1><p>저장소를 연결하는 중이에요. 연결이 끝나면 여기서 로그인할 수 있어요.</p></section>';
 else{
@@ -127,12 +133,13 @@ else{
       add:async name=>{const id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');sel=id;await F.setDoc(F.doc(db,'learners',id),{name,made:F.serverTimestamp()});pick(id)},
       del:async i=>{await F.deleteDoc(F.doc(db,'learners',i));const s=await F.getDocs(devCol(i));await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref)))},
       delDev:(i,d)=>F.deleteDoc(F.doc(devCol(i),d)),
+      give:(i,n)=>F.updateDoc(F.doc(db,'learners',i),{given:n}),
       watch:(i,cb)=>F.onSnapshot(devCol(i),s=>cb(s.docs.map(d=>{let data=null;try{data=JSON.parse(d.data().data)}catch(e){}return{id:d.id,at:d.data({serverTimestamps:'estimate'}).at?.toDate(),data}})),fail)
     };
     A.onAuthStateChanged(au,u=>{if(off){off();off=null}if(stop){stop();stop=null}learners=[];sel=null;devs=null;
       if(!u)return login();
       app.innerHTML='<p>기록을 불러오는 중이에요.</p>';
-      off=F.onSnapshot(F.collection(db,'learners'),s=>setLearners(s.docs.map(d=>({id:d.id,name:String(d.data().name||'학습자'),made:d.data({serverTimestamps:'estimate'}).made?.toMillis()||0})).sort((a,b)=>a.made-b.made)),e=>{if(e.code==='permission-denied'){login('이 계정은 관리자가 아니에요. 다른 구글 계정으로 로그인해 주세요.')}else fail(e)});
+      off=F.onSnapshot(F.collection(db,'learners'),s=>setLearners(s.docs.map(d=>({id:d.id,name:String(d.data().name||'학습자'),given:Number(d.data().given)||0,made:d.data({serverTimestamps:'estimate'}).made?.toMillis()||0})).sort((a,b)=>a.made-b.made)),e=>{if(e.code==='permission-denied'){login('이 계정은 관리자가 아니에요. 다른 구글 계정으로 로그인해 주세요.')}else fail(e)});
     });
   }catch(e){app.innerHTML='<section><h1>콩닥 학습 관리자</h1><p>화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p></section>'}
 }
