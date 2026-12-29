@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <script src="firebase-config.js"></script>
 <script>window.KSYNC_APP='hub'</script>
 <script src="sync.js?v=5"></script>
-<script src="art.js?v=2"></script>
+<script src="art.js?v=3"></script>
 <script src="train/kit.js?v=1"></script>
 <script>
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},SUF=window.KSYNC?KSYNC.key.replace('kongdak-hub-v1',''):'',KEY='kongdak-hub-v1'+SUF;
@@ -59,7 +59,7 @@ function draw(){
   const T=today(),st={},math=load(DB.math[0]+SUF),me=math.partner??0;
   for(const k in DB){const s=load(DB[k][0]+SUF),d=Object.values(s.days||{}).map(x=>x&&x.done).filter(x=>typeof x==='string').sort();st[k]={n:d.length,last:d.at(-1)||'',fin:d.length>=DB[k][1]}}
   const did=ART.SUBJ.filter(s=>st[s.k].last===T).length,left=ART.SUBJ.filter(s=>!st[s.k].fin&&st[s.k].last!==T).sort((a,b)=>st[a.k].last<st[b.k].last?-1:st[a.k].last>st[b.k].last?1:0),rec=did<2?left[0]:null;
-  const msg=!rec?(did>1?`오늘 ${did}과목이나 했어! 이제 신나게 놀아도 돼.`:'모두 끝냈어! 정말 대단해!'):did?`하나 해냈어! 더 하고 싶으면 ${rec.n}!`:`안녕, 수영아! 오늘은 ${rec.n}부터 해 볼까?`;
+  const msg=!rec?(did>1?`오늘 ${did}과목이나 했어! 이제 신나게 놀아도 돼.`:'모두 끝냈어! 정말 대단해!'):did?`하나 해냈어! ${rec.n}까지 하면 도장이 또 쾅!`:`안녕, 수영아! 오늘은 ${rec.n}부터 해 볼까?`;
   const art={math:`${dollSvg(me===5?4:5,{plain:1})}${dollSvg(me,{plain:1})}${ART.claw()}`,en:ART.egg(),ss:ART.balloon(),sc:ART.robot(Math.min(4,Math.floor(st.sc.n/22*4+.35))),tm:dollSvg(15,{head:'crown'})+ART.clock()};
   $('#app').innerHTML=`<div class="top"><h1>수영이의 콩닥 마을</h1><button class="pill mus ${MUS.on()?'':'off'}" aria-label="배경음악" aria-pressed="${MUS.on()}">${ART.ico('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>')}</button></div>
   <div class="hi">${dollSvg(me,{head:math.acc?.head,face:math.acc?.face})}<p class="bub">${msg}</p>${S.peek!==T?`<button class="peek" id="pk" aria-label="누가 숨어 있어요">${FRIENDS[+T.slice(-2)%FRIENDS.length][0]}</button>`:''}</div>

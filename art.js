@@ -24,11 +24,14 @@
   window.FRIENDS = [['🎅', '산타할아버지', '허허허, 열심히 하는 모습을 보러 왔단다!'], ['👩‍🚀', '우주인', '지구에서 제일 반짝이는 친구가 여기 있네!'], ['🦖', '아기 공룡', '크앙! 놀랐지? 나는 네 편이야!'], ['🧙‍♀️', '마법사', '수리수리! 집중력이 두 배가 되어라!'], ['🦄', '유니콘', '무지개를 타고 응원하러 왔어!'], ['👽', '외계인', '삐리삐리. 지구 공부, 재미있다!'], ['🧜‍♀️', '인어', '바닷속까지 네 소문이 났어!'], ['🐼', '판다', '대나무 먹다가 달려왔어. 헥헥!'], ['🦸‍♀️', '번개 영웅', '진짜 영웅은 끝까지 해 보는 사람이야!'], ['🧚', '요정', '반짝 가루를 뿌려 줄게. 뾰로롱!'], ['🐲', '아기 용', '불 대신 풍선을 뿜어 볼게. 푸우!'], ['🦉', '박사 부엉이', '부엉부엉, 아주 훌륭한 생각이야!'], ['🐧', '펭귄', '남극에서 뒤뚱뒤뚱 걸어왔어!'], ['⛄', '눈사람', '녹기 전에 응원하고 갈게!'], ['🦥', '나무늘보', '천… 천… 히… 해도… 괜찮아…'], ['👑', '생쥐 대왕', '치즈 대신 친구를 찾으러 왔지!']];
 })();
 
-/* 도장판: 어느 과목이든 새 칸을 끝내면 도장 1개, 다섯 과목을 합쳐 10개마다 선화이모 선물권 1장. 3문제로 통과한 칸은 세지 않습니다. */
+/* 도장판: 새 칸을 끝내면 도장 1개, 하루에 서로 다른 과목으로 2개까지. 다섯 과목을 합쳐 10개마다 선화이모 선물권 1장. 3문제로 통과한 칸은 세지 않습니다. */
 (() => {
-  const FROM = '2026-12-29', EACH = 10, SUF = window.KSYNC && KSYNC.key.includes(':') ? KSYNC.key.slice(KSYNC.key.indexOf(':')) : '', KEY = 'kongdak-stamp-v1' + SUF;
+  const FROM = '2026-12-29', EACH = 10, DAY = 2, SUF = window.KSYNC && KSYNC.key.includes(':') ? KSYNC.key.slice(KSYNC.key.indexOf(':')) : '', KEY = 'kongdak-stamp-v2' + SUF;
   const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {} } catch (e) { return {} } };
-  const dates = () => ['math', 'english', 'social', 'science', 'train'].flatMap(b => Object.values(load(`kongdak-${b}-v1${SUF}`).days || {}).filter(d => d && typeof d.done === 'string' && d.done >= FROM && !d.fast).map(d => d.done)).sort();
+  // 과목마다 끝낸 날짜를 한 번씩만 모읍니다.
+  const all = () => ['math', 'english', 'social', 'science', 'train'].flatMap(b => [...new Set(Object.values(load(`kongdak-${b}-v1${SUF}`).days || {}).filter(d => d && typeof d.done === 'string' && d.done >= FROM && !d.fast).map(d => d.done))]).sort();
+  const dates = () => all().filter((d, i, a) => i < DAY || a[i - DAY] !== d);
+  const now = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }, today = a => a.filter(d => d === now()).length;
   const STAR = '<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z" fill="#fff"/>';
   const BOX = '<path d="M4 9h16v4H4zM5.5 13h13v7h-13zM12 9v11M12 9c-5 0-5-5-2-5 1.500 0 2 3 2 5 0-2 .5-5 2-5 3 0 3 5-2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'.replace('1.500', '1.5');
   const css = document.createElement('style');
@@ -47,19 +50,22 @@
   function open() {
     const a = dates(), c = Math.floor(a.length / EACH), left = EACH - a.length % EACH;
     if (c) pop(`선물권 ${c}장을 모았어!`, ticket(c, a[c * EACH - 1]) + `<p>다음 선물권까지 도장 ${left}개</p>`, '닫기');
-    else pop('도장을 모아 봐!', `<svg viewBox="0 0 24 24" aria-hidden="true">${BOX}</svg><p>어느 과목이든 새 칸을 끝내면 도장이 쾅!<br>10개를 모으면 선화이모 선물권이 나와.</p><hr><p>앞으로 ${left}개 남았어.</p>`, '알겠어!');
+    else pop('도장을 모아 봐!', `<svg viewBox="0 0 24 24" aria-hidden="true">${BOX}</svg><p>새 칸을 끝내면 도장이 쾅!<br>하루에 두 과목까지 찍을 수 있어.<br>10개를 모으면 선화이모 선물권이 나와.</p><hr><p>앞으로 ${left}개 남았어.</p>`, '알겠어!');
   }
+  const put = (n, x) => { try { localStorage.setItem(KEY, JSON.stringify({ n, x })) } catch (e) {} };
+  const chip = t => { const e = document.createElement('div'); e.className = 'stc'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 3500); play(() => snd('boing')) };
   function check() {
     if (document.querySelector('.skp,#gift,#pop.show')) return;
-    const a = dates(), n = a.length, s = load(KEY), c = Math.floor(n / EACH), old = s.n || 0; if (n <= old) return;
-    const was = Math.floor(old / EACH); try { localStorage.setItem(KEY, JSON.stringify({ n })) } catch (e) {}
+    const a = dates(), n = a.length, s = load(KEY), c = Math.floor(n / EACH), old = s.n || 0, x = now() + ':' + today(all());
+    if (n <= old) { if (today(all()) > DAY && s.x !== x) { put(n, x); chip('오늘 도장은 다 찍었어! 내일 또 쾅!') } return }
+    const was = Math.floor(old / EACH); put(n, x);
     if (c > was) { party(); return pop('도장 10개를 다 모았어!', ticket(c, a[c * EACH - 1]), '이모, 고마워요!') }
-    const k = n % EACH, e = document.createElement('div'); e.className = 'stc'; e.setAttribute('role', 'status'); e.textContent = k === 5 ? '도장 쾅! 벌써 절반이야!' : `도장 쾅! ${k} / ${EACH}`; document.body.append(e); setTimeout(() => e.remove(), 3500);
-    play(() => snd('boing')); if (k === 5) play(() => confetti());
+    const k = n % EACH; if (old % EACH < 5 && k >= 5) { const f = FRIENDS[(c * 7 + new Date().getDate()) % FRIENDS.length]; party(); return pop('도장 5개, 벌써 절반!', `<span style="font-size:104px;line-height:1.2;display:block">${f[0]}</span><strong>${f[1]}</strong><p>${f[2]}</p><hr><p>선물권까지 ${EACH - k}개 남았어!</p>`, '끝까지 갈래!') }
+    chip(`도장 쾅! ${k} / ${EACH}`);
   }
   window.STAMP = {
     later: () => setTimeout(() => { if (document.querySelector('.knav,.stb')) check() }, 700), open,
-    board: () => { const n = dates().length, c = Math.floor(n / EACH), k = n % EACH; return `<button class="stb" aria-label="도장 ${EACH}개 중 ${k}개. 선화이모 선물권 ${c}장">${c ? `<b>선물권 ${c}장</b>` : ''}도장 10개면 선화이모 선물권!<div>${Array.from({ length: EACH }, (_, j) => j < k ? `<i class="on"><svg viewBox="0 0 24 24">${STAR}</svg></i>` : j === EACH - 1 ? `<i class="gf"><svg viewBox="0 0 24 24">${BOX}</svg></i>` : `<i>${j + 1}</i>`).join('')}</div></button>` }
+    board: () => { const n = dates().length, c = Math.floor(n / EACH), k = n % EACH; return `<button class="stb" aria-label="도장 ${EACH}개 중 ${k}개. 선화이모 선물권 ${c}장">${c ? `<b>선물권 ${c}장</b>` : `<b>오늘 ${today(dates())} / ${DAY}</b>`}도장 10개면 선화이모 선물권!<div>${Array.from({ length: EACH }, (_, j) => j < k ? `<i class="on"><svg viewBox="0 0 24 24">${STAR}</svg></i>` : j === EACH - 1 ? `<i class="gf"><svg viewBox="0 0 24 24">${BOX}</svg></i>` : `<i>${j + 1}</i>`).join('')}</div></button>` }
   };
   const nav = ART.nav; ART.nav = k => { STAMP.later(); return nav(k) };
   document.addEventListener('click', e => { if (e.target.closest('.stb')) open() });
