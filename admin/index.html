@@ -39,6 +39,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <script type="module">
 import { merge, mergeEn } from './merge.js?v=2';
 const UNITS=['덧셈','뺄셈','곱셈','나눗셈','평면도형','길이와 시간','분수와 소수','곱셈 2','나머지 나눗셈','원·들이·무게','큰 수 1','큰 수 2','각도 1','각도 2','곱셈 3','나눗셈 2','도형 이동','막대그래프','규칙 찾기','총정리'];
+const TUNITS=['몇 시','몇 시 30분','길다, 짧다','하루 일과','5분씩 읽기','1분과 몇 분 전','60분과 오전 오후','cm와 m','초','시간 더하기','시간 빼기','mm와 km','시계와 각도','기차 시간표','소수로 쓰는 길이','시계탑 총출동'];
 const app=document.getElementById('app'),$=s=>app.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0'),dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -46,13 +47,13 @@ const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return dk(d)},md=k=>`
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-',mins=s=>s?Math.max(1,Math.round(s/60))+'분':'0분';
 let mt;const msg=t=>{const m=document.getElementById('msg');m.textContent=t;clearTimeout(mt);mt=setTimeout(()=>m.textContent='',5000)};
 let tab='math',learners=[],sel=null,devs=null,api=null;
-const link=id=>new URL((tab==='en'?'../english/':'../')+'#s='+id,location.href).href;
-const isEn=d=>d.data?.k==='en';
+const link=id=>new URL((tab==='en'?'../english/':tab==='tm'?'../train/':'../')+'#s='+id,location.href).href;
+const kind=d=>d.data?.k||'math',NAME={math:'수학',en:'영어',tm:'시간 기차'},isEn=d=>kind(d)==='en';
 
 function draw(){
   const L=learners.find(x=>x.id===sel);
   app.innerHTML=`<header><h1>콩닥 학습 관리자</h1><button id="out">로그아웃</button></header>
-  <div class="row">${learners.map(x=>`<button data-l="${esc(x.id)}" aria-pressed="${x.id===sel}">${esc(x.name)}</button>`).join('')}<button id="add" class="${L?'':'main'}">학습자 추가</button></div>${L?`<div class="row" role="group" aria-label="과목"><button data-t="math" aria-pressed="${tab==='math'}">수학</button><button data-t="en" aria-pressed="${tab==='en'}">영어</button></div>`+body(L):'<section><h2>학습자를 추가해 주세요</h2><p>추가하면 아이에게 보낼 학습 주소가 생겨요.</p></section>'}`;
+  <div class="row">${learners.map(x=>`<button data-l="${esc(x.id)}" aria-pressed="${x.id===sel}">${esc(x.name)}</button>`).join('')}<button id="add" class="${L?'':'main'}">학습자 추가</button></div>${L?`<div class="row" role="group" aria-label="과목"><button data-t="math" aria-pressed="${tab==='math'}">수학</button><button data-t="en" aria-pressed="${tab==='en'}">영어</button><button data-t="tm" aria-pressed="${tab==='tm'}">시간 기차</button></div>`+body(L):'<section><h2>학습자를 추가해 주세요</h2><p>추가하면 아이에게 보낼 학습 주소가 생겨요.</p></section>'}`;
   $('#out').onclick=()=>api.out();
   $('#add').onclick=()=>{const n=prompt('구분할 이름을 적어 주세요. 아이의 실제 이름 대신 별명을 쓰세요.','학습자 '+(learners.length+1));if(n&&n.trim())api.add(n.trim().slice(0,20)).then(()=>msg('학습자를 추가했어요'),fail)};
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>pick(b.dataset.l));
@@ -63,19 +64,19 @@ function draw(){
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('이 기기의 저장된 기록을 삭제할까요? 되돌릴 수 없어요. 그 기기에서 다시 학습하면 기록이 다시 올라와요.'))api.delDev(L.id,b.dataset.d).then(()=>msg('삭제했어요'),fail)});
 }
 function body(L){
-  const addr=`<section><h2>${tab==='en'?'영어':'수학'} 학습 주소</h2><p class="mut">아이 기기에서 이 주소를 열면 기록이 저장돼요. 주소를 아는 사람은 기록을 보탤 수 있으니 가족에게만 보내세요.</p><button class="main" id="copy">학습 주소 복사</button></section>`;
-  const manage=`<section><h2>기기와 삭제</h2>${(devs||[]).map((d,i)=>`<p>기기 ${i+1} ${isEn(d)?'영어':'수학'} <span class="mut">마지막 저장 ${d.at?esc(d.at.toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})):'-'}</span> <button data-d="${esc(d.id)}">이 기기 기록 삭제</button></p>`).join('')}<button id="del">학습자 삭제</button></section>`;
+  const addr=`<section><h2>${NAME[tab]} 학습 주소</h2><p class="mut">아이 기기에서 이 주소를 열면 기록이 저장돼요. 주소를 아는 사람은 기록을 보탤 수 있으니 가족에게만 보내세요.</p><button class="main" id="copy">학습 주소 복사</button></section>`;
+  const manage=`<section><h2>기기와 삭제</h2>${(devs||[]).map((d,i)=>`<p>기기 ${i+1} ${NAME[kind(d)]||'기타'} <span class="mut">마지막 저장 ${d.at?esc(d.at.toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})):'-'}</span> <button data-d="${esc(d.id)}">이 기기 기록 삭제</button></p>`).join('')}<button id="del">학습자 삭제</button></section>`;
   if(!devs)return '<section><p>기록을 불러오는 중이에요.</p></section>'+addr+manage;
   if(tab==='en')return bodyEn(devs.filter(isEn).map(d=>d.data))+addr+manage;
-  const {log,unit}=merge(devs.filter(d=>!isEn(d)).map(d=>d.data)),keys=Object.keys(log).sort();
+  const TM=tab==='tm',UN=TM?TUNITS:UNITS,word=TM?'역':'단원',{log,unit,done}=merge(devs.filter(d=>kind(d)===tab).map(d=>d.data)),keys=Object.keys(log).sort();
   if(!keys.length)return '<section><h2>아직 저장된 학습이 없어요</h2><p>아래 주소를 아이 기기에서 열고 문제를 풀면 여기에 나타나요.</p></section>'+addr+manage;
   const T=back(0),t=log[T]||{n:0,first:0,sec:0};let run=0;for(let i=log[T]?0:1;log[back(i)];i++)run++;
-  const on=k=>Object.keys(unit).filter(i=>unit[i].days.includes(k)).map(i=>UNITS[i]||'').filter(Boolean).join(', ');
-  const us=Object.keys(unit).filter(i=>UNITS[i]&&unit[i].n).sort((a,b)=>a-b);
+  const on=k=>Object.keys(unit).filter(i=>unit[i].days.includes(k)).map(i=>UN[i]||'').filter(Boolean).join(', ');
+  const us=Object.keys(unit).filter(i=>UN[i]&&unit[i].n).sort((a,b)=>a-b);
   return `<section><h2>${t.n?'오늘 학습했어요':'오늘은 아직 학습 전이에요'}</h2><p class="mut">${t.n?esc(on(T)):'마지막 학습 '+md(keys.at(-1))}</p><div class="tiles">
   <div><div class="num">${t.n}문제</div><span class="mut">오늘 푼 문제</span></div><div><div class="num">${pct(t.first,t.n)}</div><span class="mut">한 번에 맞힌 비율</span></div><div><div class="num">${mins(t.sec)}</div><span class="mut">문제 푼 시간</span></div><div><div class="num">${run}일</div><span class="mut">이어서 학습</span></div></div></section>
   ${chart(log,'문제')}
-  <section><h2>단원별</h2><p class="mut">6문제 이상 풀었고 한 번에 맞힌 비율이 60%보다 낮으면 표시해요.</p><table><thead><tr><th>단원</th><th>푼 문제</th><th>한 번에</th><th>한 문제당</th></tr></thead><tbody>${us.map(i=>{const u=unit[i];return `<tr><td>${UNITS[i]}${u.n>=6&&u.first/u.n<.6?'<span class="flag">다시 보기</span>':''}</td><td>${u.n}</td><td>${pct(u.first,u.n)}</td><td>${Math.round(u.sec/u.n)}초</td></tr>`}).join('')}</tbody></table></section>
+  <section><h2>${word}별</h2><p class="mut">${TM?`16개 역 중 ${Object.keys(done).length}개를 통과했어요. `:''}6문제 이상 풀었고 한 번에 맞힌 비율이 60%보다 낮으면 표시해요.</p><table><thead><tr><th>${word}</th><th>푼 문제</th><th>한 번에</th><th>한 문제당</th></tr></thead><tbody>${us.map(i=>{const u=unit[i];return `<tr><td>${UN[i]}${u.n>=6&&u.first/u.n<.6?'<span class="flag">다시 보기</span>':''}</td><td>${u.n}</td><td>${pct(u.first,u.n)}</td><td>${Math.round(u.sec/u.n)}초</td></tr>`}).join('')}</tbody></table></section>
   <section><h2>날짜별 기록</h2><table><thead><tr><th>날짜</th><th>푼 문제</th><th>한 번에</th><th>시간</th></tr></thead><tbody>${keys.slice(-30).reverse().map(k=>`<tr><td>${md(k)} <span class="mut">${esc(on(k))}</span></td><td>${log[k].n}</td><td>${pct(log[k].first,log[k].n)}</td><td>${mins(log[k].sec)}</td></tr>`).join('')}</tbody></table></section>`+addr+manage;
 }
 function chart(log,u){const days=Array.from({length:14},(_,i)=>back(13-i)),max=Math.max(12,...days.map(k=>log[k]?.n||0));
@@ -98,7 +99,7 @@ function login(note){app.innerHTML=`<section><h1>콩닥 학습 관리자</h1><p>
 const C=window.KONGDAK_FB||{};
 if(['localhost','127.0.0.1'].includes(location.hostname)&&location.search==='?demo'){
   const mk=(from,to,f)=>{const log={};for(let i=from;i>=to;i--)if(i%5!==3)log[back(i)]={n:12+(i%3)*4,first:Math.round((12+(i%3)*4)*f),sec:500+i*20};return log};
-  const D=[{id:'a',at:new Date(),data:{log:mk(10,0,.7),unit:{0:{n:60,first:48,ok:58,sec:1500,days:[back(10),back(9)]},3:{n:24,first:12,ok:20,sec:1100,days:[back(1),back(0)]}},done:{0:back(9)}}},{id:'b',at:new Date(),data:{v:1,k:'en',lv:2,log:{[back(1)]:{n:6,f:4,s:2,sf:1},[back(0)]:{n:5,f:4,s:1,sf:1}},w:{apple:{n:2,x:0},zebra:{n:2,x:3}},done:{0:back(3),1:back(1)}}}];
+  const D=[{id:'a',at:new Date(),data:{log:mk(10,0,.7),unit:{0:{n:60,first:48,ok:58,sec:1500,days:[back(10),back(9)]},3:{n:24,first:12,ok:20,sec:1100,days:[back(1),back(0)]}},done:{0:back(9)}}},{id:'b',at:new Date(),data:{v:1,k:'tm',log:mk(3,0,.8),unit:{0:{n:6,first:6,ok:6,sec:60,days:[back(3)]},9:{n:8,first:4,ok:7,sec:300,days:[back(0)]}},done:{0:back(3)}}},{id:'c',at:new Date(),data:{v:1,k:'en',lv:2,log:{[back(1)]:{n:6,f:4,s:2,sf:1},[back(0)]:{n:5,f:4,s:1,sf:1}},w:{apple:{n:2,x:0},zebra:{n:2,x:3}},done:{0:back(3),1:back(1)}}}];
   api={out(){},add:async n=>setLearners([...learners,{id:'x'+learners.length,name:n}]),del:async i=>setLearners(learners.filter(x=>x.id!==i)),delDev:async()=>{},watch:(i,cb)=>{setTimeout(()=>cb(i==='demo'?D:[]));return()=>{}}};
   setLearners([{id:'demo',name:'예시 학습자'}]);
 }else if(!C.projectId)app.innerHTML='<section><h1>콩닥 학습 관리자</h1><p>저장소를 연결하는 중이에요. 연결이 끝나면 여기서 로그인할 수 있어요.</p></section>';

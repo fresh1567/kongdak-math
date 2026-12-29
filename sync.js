@@ -3,13 +3,14 @@
   const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
   const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
   const put = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
-  const EN = window.KSYNC_APP === 'en', BASE = EN ? 'kongdak-english-v1' : 'kongdak-math-v1', DEV = EN ? 'kongdak-device-en' : 'kongdak-device';
+  const APP = window.KSYNC_APP || 'math', EN = APP === 'en', TM = APP === 'tm';
+  const BASE = EN ? 'kongdak-english-v1' : TM ? 'kongdak-train-v1' : 'kongdak-math-v1', DEV = EN ? 'kongdak-device-en' : TM ? 'kongdak-device-tm' : 'kongdak-device';
   const m = /[#&]s=([a-z0-9]{20,40})/.exec(location.hash);
   const id = m ? m[1] : get('kongdak-learner');
   // 이 기기에 있던 기록은 처음 연 학습자 주소가 이어받고, 다른 학습자는 따로 보관합니다.
   if (m) { if (!get('kongdak-owner')) put('kongdak-owner', id); put('kongdak-learner', id) }
   const key = !id || id === get('kongdak-owner') ? BASE : BASE + ':' + id;
-  window.KSYNC = { id, key, app: EN ? 'en' : 'math', push() {} };
+  window.KSYNC = { id, key, app: APP, push() {} };
   if (!id) return;
   // 홈 화면에 추가해도 학습자 주소가 그대로 남도록 합니다.
   const man = document.querySelector('link[rel=manifest]'); if (man) man.remove();
@@ -36,7 +37,7 @@
   KSYNC.push = S => {
     const days = {}; for (const k in S.days) if (S.days[k].done) days[k] = S.days[k].done;
     if (!Object.keys(EN ? S.w : S.log).length) return;
-    next = JSON.stringify(EN ? { v: 1, k: 'en', log: S.log || {}, w: S.w, done: days, lv: S.lv } : { v: 1, log: S.log, unit: S.unit, done: days });
+    next = JSON.stringify(EN ? { v: 1, k: 'en', log: S.log || {}, w: S.w, done: days, lv: S.lv } : { v: 1, ...(TM ? { k: 'tm' } : {}), log: S.log, unit: S.unit, done: days });
     if (document.hidden) send(); else if (!timer && next !== sent) timer = setTimeout(send, 4000);
   };
   addEventListener('online', send);

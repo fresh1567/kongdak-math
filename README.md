@@ -30,6 +30,8 @@
 | `sync.js` | 학습자 주소로 열었을 때 기록을 Firebase에 저장 |
 | `firebase-config.js` | Firebase 웹 앱 설정값 |
 | `firestore.rules` | 저장소 보안 규칙(관리자만 읽기) |
+| `english/` | 영어 구조대 |
+| `train/` | 호두 병정과 시간 기차. 16개 역에서 시계 보기부터 4학년 예습까지 길이와 시간을 배웁니다. 문제는 `stations.js`, 화면은 `app.js`, 인형과 소리는 `kit.js`(수학 사이트와 같은 것) |
 | `admin/` | 관리자 대시보드 |
 | `icons/` | 앱 아이콘 |
 
