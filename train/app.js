@@ -32,7 +32,7 @@ function whistle() { if (!S.set.sound) return; try { ac(); const t = AC.currentT
 function home() {
   P = null; const n = next(), got = Object.keys(S.days).length, z = n < 0 ? 3 : zone(n), today1 = Object.values(S.days).some(d => d.done === today()), can = n >= 0 && open(n), res = S.cur && S.cur.i === n && S.cur.k > 0;
   const lead = n < 0 ? '시계탑이 다시 움직여! 가고 싶은 역에 또 놀러 가자.' : can ? `${STATIONS[n].s} 역에서 톱니바퀴가 반짝이고 있어!` : `오늘은 여기까지! ${n + 1}번 역은 내일 문을 열어.`;
-  show(`<div class="top"><a class="pill" href="../">수학으로 가기</a>${musBtn()}</div><h1>호두 병정과 시간 기차</h1>
+  show(`${ART.nav('tm')}<div class="top"><h1>호두 병정과<br>시간 기차</h1>${musBtn()}</div>
   <section class="scene"><div class="gears">${gear()}<span>${got} / ${NST}</span></div>${tower(n < 0)}<div class="hill"></div>${train()}</section>
   <p class="lead">${lead}</p>${can ? `<button class="cta" id="go">${n + 1}번 역 ${res ? '이어서 하기' : '출발!'}<small>${STATIONS[n].s}, 약 6분</small></button>` : ''}
   ${ZONES.map((Z, k) => `<section class="zone" data-z="${k}"><h2>${Z.n}<span>${Z.g}</span></h2>${STATIONS.slice(k * 4, k * 4 + 4).map((s, j) => { const i = k * 4 + j, d = S.days[i], o = open(i); return `<button class="stop ${d ? '' : o ? 'now' : 'lock'}" data-i="${i}"><span class="no">${i + 1}</span><span><b>${s.s}</b><small>${d ? (d.fast ? '빠른 승차권으로 통과' : '★'.repeat(d.st) + '☆'.repeat(3 - d.st)) : o ? '지금 갈 수 있어요' : done(i - 1) ? '내일 열려요' : '아직 닫혀 있어요'}</small></span>${dollSvg(s.d, { plain: 1 })}</button>` }).join('')}</section>`).join('')}
